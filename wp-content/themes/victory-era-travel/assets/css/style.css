@@ -777,6 +777,31 @@ h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -.04em; }
 .lightbox-next { right: 20px; }
 .lightbox-count { position: absolute; bottom: 18px; left: 0; right: 0; margin: 0; color: #fff; font-size: 13px; text-align: center; }
 @media (max-width: 768px) { .lightbox-close svg { width: 16px; height: 16px; } .lightbox-arrow { width: 40px; height: 40px; margin-top: -20px; } .lightbox-prev { left: 8px; } .lightbox-next { right: 8px; } }
+/* Section background colors */
+#best-sellers {
+  background: radial-gradient(circle at 90% 15%, rgba(100, 200, 255,.15), transparent 32%), 
+              radial-gradient(circle at 5% 90%, rgba(255, 180, 100,.12), transparent 32%), 
+              linear-gradient(135deg, #f0f8ff, #fff8f0);
+}
+
+#northern {
+  background: radial-gradient(circle at 90% 15%, rgba(76, 175, 80,.2), transparent 32%), 
+              radial-gradient(circle at 5% 90%, rgba(255, 193, 7,.15), transparent 32%), 
+              linear-gradient(135deg, #f1f8f4, #fffaf0);
+}
+
+#central {
+  background: radial-gradient(circle at 90% 15%, rgba(255, 152, 0,.2), transparent 32%), 
+              radial-gradient(circle at 5% 90%, rgba(103, 58, 183,.15), transparent 32%), 
+              linear-gradient(135deg, #fff8f1, #f3e5f5);
+}
+
+#southern {
+  background: radial-gradient(circle at 90% 15%, rgba(244, 67, 54,.15), transparent 32%), 
+              radial-gradient(circle at 5% 90%, rgba(76, 175, 80,.12), transparent 32%), 
+              linear-gradient(135deg, #fff1f1, #f1f8f4);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .quick-contact__toggle:not(:checked) + .quick-contact__bar .quick-contact__links { transition-delay: 0s; }
