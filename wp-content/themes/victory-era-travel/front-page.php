@@ -3,8 +3,8 @@
     <section class="hero">
         <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/banner.jpg'); ?>" alt="Ha Long Bay and its limestone islands">
         <div class="wrap hero-content">
-            <p class="kicker"><?php esc_html_e('Welcome to Vietnam', 'victory-era-travel'); ?></p>
-            <h1>Go somewhere<br><span><?php esc_html_e('unforgettable.', 'victory-era-travel'); ?></span></h1>
+            <p class="kicker"><?php esc_html_e('Discover Vietnam', 'victory-era-travel'); ?></p>
+            <h1>Discover Vietnam,<br><span><?php esc_html_e('Beyond the Ordinary.', 'victory-era-travel'); ?></span></h1>
             <p class="hero-copy"><?php esc_html_e('From the magic of Ha Long Bay to the energy of our cities, discover Vietnam in a way that feels like you.', 'victory-era-travel'); ?></p>
             <div class="hero-actions"><a class="button button--sun" href="#best-sellers"><?php esc_html_e('Explore our journeys', 'victory-era-travel'); ?></a><a class="button button--outline" href="#destinations"><?php esc_html_e('Discover Vietnam', 'victory-era-travel'); ?></a></div>
         </div>

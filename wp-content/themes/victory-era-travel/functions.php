@@ -185,30 +185,31 @@ function vet_image_url($post_id = null)
 function vet_tour_detail_icon($icon)
 {
     $icons = array(
-        'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-        'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-        'location' => '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
-        'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z"/>',
-        'users' => '<circle cx="9" cy="8" r="3"/><path d="M3 19v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v1"/>',
-        'bus' => '<path d="M5 16V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11M5 10h14M5 16h14l2 3H3l2-3Z"/><circle cx="7.5" cy="19" r="1"/><circle cx="16.5" cy="19" r="1"/>',
-        'utensils' => '<path d="M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11M16 3v18M16 3c3 2 4 6 0 9"/>',
-        'bed' => '<path d="M3 19V5M3 15h18v4M3 10h7a3 3 0 0 1 3 3v2M13 11h5a3 3 0 0 1 3 3v1"/>',
-        'activity' => '<path d="m3 19 6-9 4 4 3-5 5 10H3Z"/>',
-        'guide' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-        'ticket' => '<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6Z"/><path d="M12 8v2m0 4v2"/>',
+        'users' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        'area' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/></svg>',
+        'bed' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l0 11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2l0-11M3 9l18 0M3 9l1.5-4.5h15l1.5 4.5"/><path d="M9 15v-4M15 15v-4"/></svg>',
+        'clock' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg>',
+        'calendar' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        'location' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+        'globe' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 1 0 20 14.5 14.5 0 0 1 0-20"/><path d="M2 12h20"/></svg>',
+        'bus' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h8M6 6h.01M18 6h.01M4 11v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M7 19v1M17 19v1M7 16h10"/></svg>',
+        'utensils' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V2M15 2v7c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V2M3 20v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/></svg>',
+        'activity' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+        'guide' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        'ticket' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
     );
     if (!is_string($icon) || !isset($icons[$icon])) {
         return '';
     }
 
-    return '<span class="tour-info-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $icons[$icon] . '</svg></span>';
+    return '<span class="tour-info-icon" aria-hidden="true">' . $icons[$icon] . '</span>';
 }
 
 function vet_cruise_rating($post_id = null)
 {
     $post_id = $post_id ?: get_the_ID();
     $stars = absint(vet_field('vet_cruise_stars', $post_id));
-    if ($stars < 1 || $stars > 5) {
+    if ($stars < 1 || $stars > 6) {
         return;
     }
     $label = sprintf(__('%d-star cruise', 'victory-era-travel'), $stars);
@@ -243,7 +244,16 @@ function vet_product_card($post_id = null)
                     return !empty($detail['label']) && !empty($detail['value']) && !empty($detail['show_on_card']);
                 }), 0, 4);
                 ?>
-                <?php if ($card_details) : ?><dl class="card-details"><?php foreach ($card_details as $detail) : ?><div><dt><?php echo vet_tour_detail_icon(isset($detail['icon']) ? $detail['icon'] : ''); ?><?php echo esc_html($detail['label']); ?>:</dt> <dd><?php echo esc_html($detail['value']); ?></dd></div><?php endforeach; ?></dl><?php endif; ?>
+                <?php if ($card_details) : ?><dl class="card-details"><?php foreach ($card_details as $detail) : ?><?php
+                    $detail_icon = isset($detail['icon']) ? $detail['icon'] : '';
+                    $detail_label = (string) $detail['label'];
+                    $detail_class = $detail_icon === 'location'
+                        || stripos($detail_label, 'Location') !== false
+                        || stripos($detail_label, 'Dia diem') !== false
+                        || stripos($detail_label, 'Địa điểm') !== false
+                        ? ' card-detail--location'
+                        : '';
+                ?><div class="<?php echo esc_attr(trim($detail_class)); ?>"><dt><?php echo vet_tour_detail_icon($detail_icon); ?><?php echo esc_html($detail['label']); ?>:</dt> <dd title="<?php echo esc_attr($detail['value']); ?>"><?php echo esc_html($detail['value']); ?></dd></div><?php endforeach; ?></dl><?php endif; ?>
             <?php endif; ?>
             <div class="card-bottom">
                 <?php if ($price !== '') : ?><p class="price"><small><?php esc_html_e('Price / person', 'victory-era-travel'); ?></small><?php echo esc_html($price); ?></p><?php endif; ?>

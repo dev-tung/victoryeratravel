@@ -8,6 +8,11 @@ while (have_posts()) :
     $slides = vet_field('slide', $post_id);
     $details = vet_field('vet_tour_details', $post_id);
     $rooms = vet_field('vet_room_types', $post_id);
+    $rooms = is_array($rooms) ? array_filter($rooms, function ($room) {
+        return !empty($room['name']);
+    }) : array();
+    $include = vet_field('tour_include', $post_id);
+    $map = vet_field('tour_map', $post_id);
     $detail_rows = is_array($details)
         ? array_filter($details, function ($detail) {
             return !empty($detail['label']) && !empty($detail['value']);
@@ -67,7 +72,7 @@ while (have_posts()) :
                 </div>
                 <?php if (count($images) > 1) : ?><div class="gallery-thumbnails" id="gallery-thumbs"><?php foreach ($images as $index => $image) : ?><button class="gallery-thumbnail<?php echo $index === 0 ? ' is-active' : ''; ?>" type="button" aria-label="<?php echo esc_attr(sprintf(__('Show photo %d', 'victory-era-travel'), $index + 1)); ?>"><img src="<?php echo esc_url($image); ?>" alt=""></button><?php endforeach; ?></div><?php endif; ?>
                 </div></figure>
-                <div class="product-tabs-shell"><ul class="product-tabs"><li><a href="#overview"><?php esc_html_e('Overview', 'victory-era-travel'); ?></a></li><li><a href="#itinerary"><?php esc_html_e('Itinerary', 'victory-era-travel'); ?></a></li><li><a href="#includes"><?php esc_html_e('Included / Excluded', 'victory-era-travel'); ?></a></li></ul></div>
+                <div class="product-tabs-shell"><ul class="product-tabs"><li><a href="#overview"><?php esc_html_e('Overview', 'victory-era-travel'); ?></a></li><?php if ($include) : ?><li><a href="#itinerary"><?php esc_html_e('Itinerary', 'victory-era-travel'); ?></a></li><?php endif; ?><?php if ($map) : ?><li><a href="#includes"><?php esc_html_e('Map & details', 'victory-era-travel'); ?></a></li><?php endif; ?><?php if ($rooms) : ?><li><a href="#rooms"><?php esc_html_e('Accommodation', 'victory-era-travel'); ?></a></li><?php endif; ?></ul></div>
                 <section class="product-section" id="overview"><div class="article-content"><h2><?php esc_html_e('Tour information', 'victory-era-travel'); ?></h2>
                     <?php if ($detail_rows) : ?><div class="product-facts-section product-facts-section--overview">
                         <?php if ($icon_details) : ?><dl class="product-facts product-facts--icons product-facts--acf-icons"><?php foreach ($icon_details as $detail) : ?><div><dt><?php echo vet_tour_detail_icon($detail['icon']); ?><?php echo esc_html($detail['label']); ?></dt><dd><?php echo esc_html($detail['value']); ?></dd></div><?php endforeach; ?></dl><?php endif; ?>
@@ -75,20 +80,25 @@ while (have_posts()) :
                     </div><?php endif; ?>
                     <?php the_content(); ?>
                 </div></section>
-                <?php $include = vet_field('tour_include', $post_id); if ($include) : ?><section class="product-section product-section--pale" id="itinerary"><div class="article-content"><h2><?php esc_html_e('Itinerary / Included services', 'victory-era-travel'); ?></h2><?php echo wp_kses_post($include); ?></div></section><?php endif; ?>
-                <?php $map = vet_field('tour_map', $post_id); if ($map) : ?><section class="product-section" id="includes"><div class="article-content"><h2><?php esc_html_e('Map & details', 'victory-era-travel'); ?></h2><?php echo wp_kses_post($map); ?></div></section><?php endif; ?>
-                <?php if (is_array($rooms) && $rooms) : ?><section class="product-section product-section--pale" id="rooms"><div class="article-content"><h2><?php esc_html_e('Accommodation', 'victory-era-travel'); ?></h2><div class="cabin-list">
-                    <?php foreach ($rooms as $room) : if (empty($room['name'])) { continue; } $room_image = is_array($room['image']) ? ($room['image']['url'] ?? '') : $room['image']; ?>
+                <?php if ($include) : ?><section class="product-section product-section--pale" id="itinerary"><div class="article-content"><h2><?php esc_html_e('Itinerary', 'victory-era-travel'); ?></h2><?php echo wp_kses_post($include); ?></div></section><?php endif; ?>
+                <?php if ($map) : ?><section class="product-section" id="includes"><div class="article-content"><h2><?php esc_html_e('Map & details', 'victory-era-travel'); ?></h2><?php echo wp_kses_post($map); ?></div></section><?php endif; ?>
+                <?php if ($rooms) : ?><section class="product-section product-section--pale" id="rooms"><div class="article-content"><h2><?php esc_html_e('Accommodation', 'victory-era-travel'); ?></h2></div><div class="cabin-list">
+                    <?php foreach ($rooms as $room) : $room_image = is_array($room['image']) ? ($room['image']['url'] ?? '') : $room['image']; ?>
                         <article class="cabin-card<?php echo $room_image ? '' : ' cabin-card--no-image'; ?>">
                             <?php if ($room_image) : ?><img src="<?php echo esc_url($room_image); ?>" alt="<?php echo esc_attr($room['name']); ?>" loading="lazy"><?php endif; ?>
                             <div class="cabin-body"><h3><?php echo esc_html($room['name']); ?></h3>
-                                <ul class="cabin-meta"><?php foreach (array('capacity' => __('Guests', 'victory-era-travel'), 'area' => __('Area', 'victory-era-travel'), 'bed_type' => __('Bed type', 'victory-era-travel')) as $key => $label) : if (!empty($room[$key])) : ?><li><strong><?php echo esc_html($label); ?>:</strong> <?php echo esc_html($room[$key]); ?></li><?php endif; endforeach; ?></ul>
+                                <div class="cabin-meta"><?php foreach (array('capacity' => array(__('Guests', 'victory-era-travel'), 'users'), 'area' => array(__('Area', 'victory-era-travel'), 'area'), 'bed_type' => array(__('Bed type', 'victory-era-travel'), 'bed')) as $key => $meta) : if (!empty($room[$key])) : ?><div class="detail-fact"><?php echo vet_tour_detail_icon($meta[1]); ?><small><?php echo esc_html($meta[0]); ?></small><strong><?php echo esc_html($room[$key]); ?></strong></div><?php endif; endforeach; ?></div>
                                 <?php if (!empty($room['amenities'])) : ?><ul class="cabin-amenities"><?php foreach (preg_split('/[\r\n,]+/', $room['amenities']) as $amenity) : if (trim($amenity) !== '') : ?><li><?php echo esc_html(trim($amenity)); ?></li><?php endif; endforeach; ?></ul><?php endif; ?>
+                                <?php if (!empty($room['public_source_highlights'])) : ?>
+                                    <div class="cabin-source-highlights">
+                                        <ul class="cabin-amenities"><?php foreach (preg_split('/[\r\n]+/', $room['public_source_highlights']) as $highlight) : if (trim($highlight) !== '') : ?><li><?php echo esc_html(trim($highlight)); ?></li><?php endif; endforeach; ?></ul>
+                                    </div>
+                                <?php endif; ?>
                                 <?php if (!empty($room['description'])) : ?><p><?php echo nl2br(esc_html($room['description'])); ?></p><?php endif; ?>
                             </div>
                         </article>
                     <?php endforeach; ?>
-                </div></div></section><?php endif; ?>
+                </div></section><?php endif; ?>
             </div>
             <aside class="tour-detail-right"><div class="booking-card"><h2><?php esc_html_e('Ask about this tour', 'victory-era-travel'); ?></h2>
                 <?php if ($price !== '' && $price !== null) : ?><div class="booking-price-section"><p class="price-label"><?php esc_html_e('Price / person', 'victory-era-travel'); ?></p><p class="price"><?php echo esc_html($price); ?></p><p class="price-note"><?php esc_html_e('Final price confirmed at booking', 'victory-era-travel'); ?></p></div><?php endif; ?>
