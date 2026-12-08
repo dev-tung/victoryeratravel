@@ -1,0 +1,52 @@
+services:
+  db:
+    image: mariadb:10.5
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+      # Imported automatically only on first start (empty db_data volume)
+      - ./backup/mtapdhmghosting_victoryeratravel.sql:/docker-entrypoint-initdb.d/01-dump.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "18080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: wordpress
+      DB_USER: wordpress
+      DB_PASSWORD: wordpress
+      WP_HOME: http://localhost:18080
+      WP_SITEURL: http://localhost:18080
+    volumes:
+      - .:/var/www/html
+      - ./docker/php-local.ini:/usr/local/etc/php/conf.d/zz-local.ini:ro
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "18081:80"
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 256M
+
+volumes:
+  db_data:

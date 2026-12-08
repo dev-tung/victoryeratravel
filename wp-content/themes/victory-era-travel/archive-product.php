@@ -16,7 +16,10 @@ $query_args = array(
 if ($category_term && !is_wp_error($category_term)) {
     $query_args['tax_query'] = array(array('taxonomy' => 'product_category', 'field' => 'slug', 'terms' => $category_term->slug));
 }
-if ($star_rating && in_array($star_rating, array('1', '2', '3', '4', '5', '6'), true)) {
+if (!in_array($star_rating, array('4', '5', '6'), true)) {
+    $star_rating = '';
+}
+if ($star_rating) {
     $query_args['meta_query'] = array(
         array(
             'key' => 'vet_cruise_stars',
@@ -27,6 +30,12 @@ if ($star_rating && in_array($star_rating, array('1', '2', '3', '4', '5', '6'), 
 }
 $products = new WP_Query($query_args);
 $is_search = $query_args['s'] !== '';
+$archive_link = get_post_type_archive_link('product');
+$current_filters = array_filter(array(
+    'category' => $category,
+    's' => $query_args['s'],
+    'rating' => $star_rating,
+), 'strlen');
 $title = $is_search
     ? __('Search results', 'victory-era-travel')
     : ($category_term && !is_wp_error($category_term) ? $category_term->name : __('Tours in Vietnam', 'victory-era-travel'));
@@ -49,22 +58,22 @@ $hero_description = $is_search
             if (!is_wp_error($terms)) :
                 foreach ($terms as $term) :
                     ?>
-                    <a href="<?php echo esc_url(add_query_arg('category', $term->slug, get_post_type_archive_link('product'))); ?>" <?php echo $category === $term->slug ? 'aria-current="page"' : ''; ?>><?php echo esc_html($term->name); ?></a>
+                    <a href="<?php echo esc_url(add_query_arg(array_merge(array_diff_key($current_filters, array('category' => '')), array('category' => $term->slug)), $archive_link)); ?>" <?php echo $category === $term->slug ? 'aria-current="page"' : ''; ?>><?php echo esc_html($term->name); ?></a>
                     <?php
                 endforeach;
             endif;
             ?>
         </div>
         <div class="sidebar-group"><h2><?php esc_html_e('Star Rating', 'victory-era-travel'); ?></h2>
-            <?php for ($i = 6; $i >= 1; $i--) : ?>
+            <?php for ($i = 6; $i >= 4; $i--) : ?>
                 <label class="filter-rating-label">
-                    <input type="radio" name="rating" value="<?php echo esc_attr((string)$i); ?>" <?php checked($star_rating, (string)$i); ?> onchange="window.location.href='<?php echo esc_url(add_query_arg('rating', (string)$i, get_post_type_archive_link('product'))); ?>'">
+                    <input type="radio" name="rating" value="<?php echo esc_attr((string)$i); ?>" <?php checked($star_rating, (string)$i); ?> onchange="window.location.href='<?php echo esc_url(add_query_arg(array_merge(array_diff_key($current_filters, array('rating' => '')), array('rating' => (string)$i)), $archive_link)); ?>'">
                     <span class="rating-stars" aria-hidden="true"><?php echo str_repeat('★', $i); ?></span>
                     <span class="rating-label"><?php echo esc_html($i); ?>-<?php esc_html_e('star', 'victory-era-travel'); ?></span>
                 </label>
             <?php endfor; ?>
             <?php if ($star_rating) : ?>
-                <a href="<?php echo esc_url(add_query_arg('rating', '', get_post_type_archive_link('product'))); ?>" class="filter-clear"><?php esc_html_e('Clear filter', 'victory-era-travel'); ?></a>
+                <a href="<?php echo esc_url(add_query_arg(array_diff_key($current_filters, array('rating' => '')), $archive_link)); ?>" class="filter-clear"><?php esc_html_e('Clear filter', 'victory-era-travel'); ?></a>
             <?php endif; ?>
         </div>
         </aside>
@@ -72,6 +81,7 @@ $hero_description = $is_search
             <form class="listing-toolbar<?php echo $is_search ? ' listing-toolbar--search' : ''; ?>" method="get" action="<?php echo esc_url(get_post_type_archive_link('product')); ?>">
                 <p class="listing-result-count"><?php echo esc_html(sprintf(_n('%s tour found', '%s tours found', $products->found_posts, 'victory-era-travel'), number_format_i18n($products->found_posts))); ?></p>
                 <?php if ($category) : ?><input type="hidden" name="category" value="<?php echo esc_attr($category); ?>"><?php endif; ?>
+                <?php if ($star_rating) : ?><input type="hidden" name="rating" value="<?php echo esc_attr($star_rating); ?>"><?php endif; ?>
                 <div class="listing-search-control"><label class="sr-only" for="tour-search"><?php esc_html_e('Search tours', 'victory-era-travel'); ?></label><input class="listing-search" id="tour-search" name="s" type="search" value="<?php echo esc_attr($query_args['s']); ?>" placeholder="<?php esc_attr_e('Search by name or destination', 'victory-era-travel'); ?>"><button class="listing-search-submit" type="submit"><?php esc_html_e('Search', 'victory-era-travel'); ?></button></div>
             </form>
             <?php if ($products->have_posts()) : ?><div class="cards tour-grid"><?php while ($products->have_posts()) : $products->the_post(); vet_product_card(); endwhile; ?></div>

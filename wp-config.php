@@ -5,8 +5,21 @@
 define( 'DISALLOW_FILE_EDIT', true ); // Disable File Editor - Security > Settings > WordPress Tweaks > File Editor
 // END iThemes Security - Do not modify or remove this line
 
-/** Disable production caches in the local Docker environment. */
-define('WP_CACHE', false);
+/**
+ * Per-environment overrides (NOT tracked in git, never overwritten by deploys).
+ *
+ * On production: copy wp-config-env.sample.php to wp-config-env.php and fill
+ * in the real database credentials and domain.
+ * On local Docker: no file needed, values come from environment variables.
+ */
+if ( file_exists( __DIR__ . '/wp-config-env.php' ) ) {
+	require __DIR__ . '/wp-config-env.php';
+}
+
+/** Page cache flag; production can enable it in wp-config-env.php. */
+if ( ! defined( 'WP_CACHE' ) ) {
+	define( 'WP_CACHE', false );
+}
 
 /**
  * The base configuration for WordPress
@@ -29,16 +42,24 @@ define('WP_CACHE', false);
 
 // ** Database settings - You can get this info from your web host ** //
 /** The name of the database for WordPress */
-define( 'DB_NAME', getenv('DB_NAME') ?: 'wordpress' );
+if ( ! defined( 'DB_NAME' ) ) {
+	define( 'DB_NAME', getenv( 'DB_NAME' ) ?: 'wordpress' );
+}
 
 /** Database username */
-define( 'DB_USER', getenv('DB_USER') ?: 'wordpress' );
+if ( ! defined( 'DB_USER' ) ) {
+	define( 'DB_USER', getenv( 'DB_USER' ) ?: 'wordpress' );
+}
 
 /** Database password */
-define( 'DB_PASSWORD', getenv('DB_PASSWORD') ?: 'wordpress' );
+if ( ! defined( 'DB_PASSWORD' ) ) {
+	define( 'DB_PASSWORD', getenv( 'DB_PASSWORD' ) ?: 'wordpress' );
+}
 
 /** Database hostname */
-define( 'DB_HOST', getenv('DB_HOST') ?: 'localhost' );
+if ( ! defined( 'DB_HOST' ) ) {
+	define( 'DB_HOST', getenv( 'DB_HOST' ) ?: 'localhost' );
+}
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8mb4' );
@@ -92,8 +113,12 @@ define( 'WP_DEBUG', false );
 
 /* Add any custom values between this line and the "stop editing" line. */
 
-define( 'WP_HOME', getenv('WP_HOME') ?: 'http://localhost:18080' );
-define( 'WP_SITEURL', getenv('WP_SITEURL') ?: 'http://localhost:18080' );
+if ( ! defined( 'WP_HOME' ) ) {
+	define( 'WP_HOME', getenv( 'WP_HOME' ) ?: 'http://localhost:18080' );
+}
+if ( ! defined( 'WP_SITEURL' ) ) {
+	define( 'WP_SITEURL', getenv( 'WP_SITEURL' ) ?: 'http://localhost:18080' );
+}
 
 /* That's all, stop editing! Happy publishing. */
 

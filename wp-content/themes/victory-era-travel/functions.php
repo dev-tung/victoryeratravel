@@ -160,7 +160,12 @@ function vet_redirect_product_category_search()
         return;
     }
 
-    wp_safe_redirect(add_query_arg(array('category' => $category, 's' => $search), $archive_url), 302);
+    $redirect_args = array('category' => $category, 's' => $search);
+    if (isset($_GET['rating']) && is_string($_GET['rating']) && in_array($_GET['rating'], array('4', '5', '6'), true)) {
+        $redirect_args['rating'] = $_GET['rating'];
+    }
+
+    wp_safe_redirect(add_query_arg($redirect_args, $archive_url), 302);
     exit;
 }
 add_action('template_redirect', 'vet_redirect_product_category_search', 1);

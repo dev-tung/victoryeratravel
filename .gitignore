@@ -1,0 +1,12 @@
+# Per-environment secrets (create manually on each server, never commit)
+wp-config-env.php
+
+# Local development / database dumps
+backup/
+crawl/
+production/
+
+# Logs
+error_log
+wp-admin/error_log
+*.log
