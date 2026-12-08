@@ -54,6 +54,12 @@ $hero_description = $is_search
             <?php
             $best_seller = get_term_by('slug', 'best-seller', 'product_category');
             $exclude = $best_seller && !is_wp_error($best_seller) ? array($best_seller->term_id) : array();
+            if (!apply_filters('vet_show_vietnam_package_navigation', false)) {
+                $vietnam_package = get_term_by('slug', 'vietnam-package', 'product_category');
+                if ($vietnam_package && !is_wp_error($vietnam_package)) {
+                    $exclude[] = $vietnam_package->term_id;
+                }
+            }
             $terms = get_terms(array('taxonomy' => 'product_category', 'hide_empty' => true, 'exclude_tree' => $exclude));
             if (!is_wp_error($terms)) :
                 foreach ($terms as $term) :

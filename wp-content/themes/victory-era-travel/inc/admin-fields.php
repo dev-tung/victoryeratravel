@@ -15,6 +15,26 @@ function vet_register_product_fields()
         'title' => __('Tour & Cruise Details', 'victory-era-travel'),
         'fields' => array(
             array(
+                'key' => 'field_vet_tour_inclusions',
+                'label' => __('Inclusions', 'victory-era-travel'),
+                'name' => 'vet_tour_inclusions',
+                'type' => 'wysiwyg',
+                'instructions' => __('Enter confirmed services included in the tour. This appears in a separate section from the itinerary.', 'victory-era-travel'),
+                'tabs' => 'all',
+                'toolbar' => 'basic',
+                'media_upload' => 0,
+            ),
+            array(
+                'key' => 'field_vet_tour_exclusions',
+                'label' => __('Exclusions', 'victory-era-travel'),
+                'name' => 'vet_tour_exclusions',
+                'type' => 'wysiwyg',
+                'instructions' => __('Enter confirmed services and costs excluded from the tour. This appears in a separate section from the itinerary.', 'victory-era-travel'),
+                'tabs' => 'all',
+                'toolbar' => 'basic',
+                'media_upload' => 0,
+            ),
+            array(
                 'key' => 'field_vet_price_type',
                 'label' => __('Price display type', 'victory-era-travel'),
                 'name' => 'vet_price_type',
