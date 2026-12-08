@@ -54,14 +54,16 @@ $hero_description = $is_search
             <?php
             $best_seller = get_term_by('slug', 'best-seller', 'product_category');
             $exclude = $best_seller && !is_wp_error($best_seller) ? array($best_seller->term_id) : array();
-            if (!apply_filters('vet_show_vietnam_package_navigation', false)) {
-                $vietnam_package = get_term_by('slug', 'vietnam-package', 'product_category');
-                if ($vietnam_package && !is_wp_error($vietnam_package)) {
-                    $exclude[] = $vietnam_package->term_id;
-                }
+            $vietnam_package = get_term_by('slug', 'vietnam-package', 'product_category');
+            $show_vietnam_package = (bool) apply_filters('vet_show_vietnam_package_navigation', true);
+            if (!$show_vietnam_package && $vietnam_package && !is_wp_error($vietnam_package)) {
+                $exclude[] = $vietnam_package->term_id;
             }
             $terms = get_terms(array('taxonomy' => 'product_category', 'hide_empty' => true, 'exclude_tree' => $exclude));
             if (!is_wp_error($terms)) :
+                if ($show_vietnam_package && $vietnam_package && !is_wp_error($vietnam_package) && !in_array($vietnam_package->term_id, wp_list_pluck($terms, 'term_id'), true)) {
+                    $terms[] = $vietnam_package;
+                }
                 foreach ($terms as $term) :
                     ?>
                     <a href="<?php echo esc_url(add_query_arg(array_merge(array_diff_key($current_filters, array('category' => '')), array('category' => $term->slug)), $archive_link)); ?>" <?php echo $category === $term->slug ? 'aria-current="page"' : ''; ?>><?php echo esc_html($term->name); ?></a>
@@ -86,6 +88,7 @@ $hero_description = $is_search
         <div class="listing-main">
             <form class="listing-toolbar<?php echo $is_search ? ' listing-toolbar--search' : ''; ?>" method="get" action="<?php echo esc_url(get_post_type_archive_link('product')); ?>">
                 <p class="listing-result-count"><?php echo esc_html(sprintf(_n('%s tour found', '%s tours found', $products->found_posts, 'victory-era-travel'), number_format_i18n($products->found_posts))); ?></p>
+                <input type="hidden" name="post_type" value="product">
                 <?php if ($category) : ?><input type="hidden" name="category" value="<?php echo esc_attr($category); ?>"><?php endif; ?>
                 <?php if ($star_rating) : ?><input type="hidden" name="rating" value="<?php echo esc_attr($star_rating); ?>"><?php endif; ?>
                 <div class="listing-search-control"><label class="sr-only" for="tour-search"><?php esc_html_e('Search tours', 'victory-era-travel'); ?></label><input class="listing-search" id="tour-search" name="s" type="search" value="<?php echo esc_attr($query_args['s']); ?>" placeholder="<?php esc_attr_e('Search by name or destination', 'victory-era-travel'); ?>"><button class="listing-search-submit" type="submit"><?php esc_html_e('Search', 'victory-era-travel'); ?></button></div>
