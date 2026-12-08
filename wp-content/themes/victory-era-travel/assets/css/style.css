@@ -639,8 +639,8 @@ h1, h2, h3 { font-family: Manrope, sans-serif; letter-spacing: -.04em; }
   .pagination .page-numbers .prev, .pagination .page-numbers .next { gap: 5px; padding-inline: 10px; }
   .section-head { align-items: start; flex-direction: column; }
   .best-head { align-items: center; }
-  .best-tabs { gap: 0; }
-  .best-tabs__button { padding-inline: 10px; font-size: 12px; }
+  .best-tabs { justify-content: flex-start; flex-wrap: nowrap; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .best-tabs__button { flex: 0 0 auto; padding-inline: 10px; font-size: 12px; white-space: nowrap; }
   .cards, .region-row .cards { grid-template-columns: 1fr; gap: 16px; }
   .card-image, .region-row .card-image { height: clamp(190px, 52vw, 280px); }
   .card-body { padding: 16px; }
