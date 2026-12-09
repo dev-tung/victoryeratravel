@@ -25,7 +25,7 @@
             <?php if (dec_ship_visible('diamond')) : ?><a href="<?php echo esc_url(dec_url('itinerary')); ?>">The Itinerary</a><?php endif; ?>
             <a href="<?php echo esc_url(dec_url('policy')); ?>">Policy</a>
             <a href="<?php echo esc_url(dec_url('contact-us')); ?>">Contact</a>
-            <a class="nav-button" href="<?php echo esc_url(dec_url('book-now')); ?>">Book your journey <span aria-hidden="true">↗</span></a>
+            <a class="nav-button" href="<?php echo esc_url(dec_url('book-now')); ?>">Book your journey <span aria-hidden="true"><?php echo dec_arrow_icon(); ?></span></a>
         </nav>
     </div>
 </header>

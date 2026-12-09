@@ -172,6 +172,16 @@ function dec_media($file)
     return get_template_directory_uri() . '/assets/' . $file;
 }
 
+function dec_arrow_icon()
+{
+    return '<svg class="dec-arrow-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 11 11 5M5 5h6v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+function dec_arrow_down_icon()
+{
+    return '<svg class="dec-arrow-icon dec-arrow-icon--down" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3v10m-3.5-3.5L8 13l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
 function dec_booking_url($status)
 {
     return add_query_arg('booking', $status, dec_url('book-now')) . '#booking';
