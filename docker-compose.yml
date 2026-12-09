@@ -91,7 +91,7 @@ services:
         define('WP_HOME', 'http://localhost:18090');
         define('WP_SITEURL', 'http://localhost:18090');
     volumes:
-      - ./diamonderalegendcruise.com:/var/www/html
+      - ./diamonderacruise.com:/var/www/html
       - ./docker/php-local.ini:/usr/local/etc/php/conf.d/zz-local.ini:ro
 
 volumes:

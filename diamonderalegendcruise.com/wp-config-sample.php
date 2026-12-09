@@ -31,9 +31,6 @@ define( 'DB_PASSWORD', 'password_here' );
 /** Database hostname */
 define( 'DB_HOST', 'localhost' );
 
-define( 'WP_HOME', 'https://diamonderalegendcruise.com' );
-define( 'WP_SITEURL', 'https://diamonderalegendcruise.com' );
-
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8mb4' );
 
