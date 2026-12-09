@@ -2,7 +2,7 @@
     <div class="wrap footer-grid">
         <div><a class="footer-brand" href="<?php echo esc_url(dec_url()); ?>"><img src="<?php echo esc_url(dec_media('diamond-mark.png')); ?>" alt=""><span class="brand-text"><strong>DIAMOND ERA CRUISE</strong></span></a><p>Your journey. Our mission.<br>Discover the beauty of Ha Long Bay with us.</p></div>
         <div><h2>Explore</h2><?php $dec_footer_ships = dec_visible_ships(); ?><?php if (count($dec_footer_ships) > 1) : ?><a href="<?php echo esc_url(dec_url() . '#fleet'); ?>">Our fleet</a><?php endif; ?><?php foreach ($dec_footer_ships as $ship) : ?><a href="<?php echo esc_url(dec_url($ship['page'])); ?>"><?php echo esc_html($ship['name']); ?></a><?php endforeach; ?><?php if (dec_ship_visible('diamond')) : ?><a href="<?php echo esc_url(dec_url('itinerary')); ?>">The itinerary</a><?php endif; ?><a href="<?php echo esc_url(dec_url('policy')); ?>">Cancellation policy</a><a href="<?php echo esc_url(dec_url('book-now')); ?>">Book now</a></div>
-        <div><h2>Get in touch</h2><p>No 26 Hong Tien, Long Bien,<br>Hanoi, Vietnam</p><p>Tuan Chau International Marina,<br>Ha Long, Vietnam</p><a href="tel:+84824352222">+84 824 352 222</a><a href="mailto:info@diamonderacruise.com">info@diamonderacruise.com</a></div>
+        <div><h2>Get in touch</h2><p>No 19 Nguyen The Ruc Street, Bo De Ward,<br>Ha Noi</p><a href="tel:+84824352222">+84 824 352 222</a><a href="mailto:info@diamonderacruise.com">info@diamonderacruise.com</a></div>
     </div>
     <div class="wrap footer-bottom"><span>© <?php echo esc_html(wp_date('Y')); ?> Diamond Era Cruise</span><span>Ha Long Bay, Vietnam</span></div>
 </footer>

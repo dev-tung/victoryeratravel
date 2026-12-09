@@ -17,11 +17,8 @@
         <nav class="navigation" id="primary-nav" aria-label="Main navigation">
             <?php $dec_nav_ships = dec_visible_ships(); ?>
             <a href="<?php echo esc_url(dec_url()); ?>">Home</a>
-            <?php if (count($dec_nav_ships) > 1) : ?>
-            <a href="<?php echo esc_url(dec_url() . '#fleet'); ?>">Our fleet</a>
-            <?php else : $dec_nav_ship = reset($dec_nav_ships); ?>
-            <a href="<?php echo esc_url(dec_url($dec_nav_ship['page'])); ?>">The Cruise</a>
-            <?php endif; ?>
+            <a href="<?php echo esc_url(dec_url('cruise')); ?>">Diamond Era Cruise</a>
+            <a href="#" onclick="alert('Coming soon'); return false;">Diamond Era Legend Cruise</a>
             <?php if (dec_ship_visible('diamond')) : ?><a href="<?php echo esc_url(dec_url('itinerary')); ?>">The Itinerary</a><?php endif; ?>
             <a href="<?php echo esc_url(dec_url('policy')); ?>">Policy</a>
             <a href="<?php echo esc_url(dec_url('contact-us')); ?>">Contact</a>

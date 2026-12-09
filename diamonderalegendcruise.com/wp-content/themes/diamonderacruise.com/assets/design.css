@@ -23,11 +23,23 @@ button,input,textarea,select { font:inherit; }
 .brand img,.footer-brand img { width:55px; height:48px; object-fit:contain; filter:saturate(1.45) contrast(1.1); }
 .brand-text { display:block; line-height:1.2; white-space:nowrap; }
 .brand-text strong { display:block; color:#0b42c4; -webkit-text-stroke:1px #d5b66e; paint-order:stroke fill; font-family:"DM Sans",Arial,sans-serif; font-size:15px; font-weight:700; letter-spacing:.045em; }
-.navigation { display:flex; align-items:center; gap:30px; color:var(--ink); font-size:11px; font-weight:600; }
+.navigation { display:flex; align-items:center; gap:30px; color:var(--ink); font-size:13px; font-weight:600; }
 .navigation > a:not(.nav-button):hover { color:var(--brand-blue); }
 .nav-button { display:inline-flex; align-items:center; gap:18px; padding:12px 16px; border:1px solid var(--brand-blue); color:var(--brand-blue); background:linear-gradient(110deg,rgba(49,54,148,.04),rgba(221,190,110,.12)); }
 .nav-button:hover { color:white; background:linear-gradient(110deg,#313694,#4c4b90); }
 .menu-toggle { display:none; }
+.nav-dropdown { position:relative; }
+.nav-dropdown-toggle { position:relative; display:flex; align-items:center; gap:6px; padding-right:0; }
+.nav-dropdown-icon { width:14px; height:14px; flex:0 0 auto; transition:transform .25s ease; }
+.nav-dropdown:hover .nav-dropdown-icon { transform:rotate(180deg); }
+.nav-dropdown-toggle::after { display:none; }
+.nav-dropdown-menu { position:absolute; top:100%; left:0; min-width:200px; width:max-content; margin-top:0; padding-top:12px; background:linear-gradient(145deg,#fff 0%,#f8f7ff 72%); box-shadow:0 8px 24px rgba(49,54,148,.12); border:1px solid rgba(49,54,148,.08); border-radius:6px; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-6px); transition:opacity .2s ease,visibility .2s ease,transform .2s ease; }
+.nav-dropdown:hover .nav-dropdown-menu { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
+.nav-dropdown-item { padding:12px 18px; color:var(--ink); font-size:11px; white-space:nowrap; cursor:pointer; transition:background-color .15s ease; }
+.nav-dropdown-item:first-child { padding-top:14px; }
+.nav-dropdown-item:last-child { padding-bottom:14px; }
+.nav-dropdown-item:hover { background-color:rgba(49,54,148,.08); }
+.nav-dropdown-item:not(:last-child) { border-bottom:1px solid rgba(49,54,148,.06); }
 .hero { position:relative; display:flex; min-height:640px; height:min(780px,calc(100svh - 110px)); align-items:center; overflow:hidden; color:white; background:linear-gradient(120deg,#242969,#313694 55%,#a78e59); }
 .hero-media,.hero-overlay { position:absolute; inset:0; width:100%; height:100%; }
 .hero-media { object-fit:cover; }
@@ -268,6 +280,14 @@ h1 em,h2 em { background:linear-gradient(110deg,#b18a43 4%,#ecd58f 48%,#b18a43 9
     .js .navigation { position:absolute; top:100%; right:0; left:0; display:flex; padding:5px 19px 20px; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-8px); transition:opacity .24s ease,transform .24s ease,visibility 0s linear .24s; }
     .js .navigation.is-open { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); transition-delay:0s; }
     .navigation > a:not(.nav-button) { padding:12px 2px; border-bottom:1px solid var(--line); }
+    .nav-dropdown { position:static; }
+    .nav-dropdown-toggle { display:block; width:100%; padding:12px 2px; border-bottom:1px solid var(--line); }
+    .nav-dropdown-toggle::after { display:none; }
+    .nav-dropdown-menu { position:static; width:100%; margin-top:0; background:transparent; box-shadow:none; border:none; border-radius:0; opacity:1; visibility:visible; pointer-events:auto; transform:none; padding:0; }
+    .nav-dropdown-menu { display:none; }
+    .nav-dropdown.is-open .nav-dropdown-menu { display:block; }
+    .nav-dropdown-item { padding:10px 2px 10px 24px; border-bottom:1px solid var(--line); background:#f0f0f9; }
+    .nav-dropdown-item:not(:last-child) { border-bottom:1px solid #e4e1d8; }
     .nav-button { justify-content:space-between; margin-top:15px; }
     .hero { height:calc(100svh - 90px); min-height:560px; max-height:750px; align-items:end; }
     .hero-media { object-position:60% center; }

@@ -105,4 +105,15 @@ document.addEventListener('DOMContentLoaded', function () {
             navigation.classList.remove('is-open');
         }
     });
+
+    var dropdownToggle = document.querySelector('.nav-dropdown-toggle');
+    var dropdown = document.querySelector('.nav-dropdown');
+    if (dropdownToggle && dropdown && window.matchMedia('(max-width: 850px)').matches) {
+        dropdownToggle.addEventListener('click', function (event) {
+            if (window.matchMedia('(max-width: 850px)').matches) {
+                event.preventDefault();
+                dropdown.classList.toggle('is-open');
+            }
+        });
+    }
 });
