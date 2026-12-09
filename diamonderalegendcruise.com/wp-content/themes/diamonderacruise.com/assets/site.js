@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var toggle = document.querySelector('.menu-toggle');
     var navigation = document.getElementById('primary-nav');
     var video = document.querySelector('.hero video');
-    if (video && window.matchMedia('(min-width: 851px) and (prefers-reduced-motion: no-preference)').matches && !(navigator.connection && navigator.connection.saveData)) {
+    if (video && window.matchMedia('(prefers-reduced-motion: no-preference)').matches && !(navigator.connection && navigator.connection.saveData)) {
         var playback = video.play();
         if (playback) {
             playback.catch(function (error) {
