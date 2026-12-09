@@ -9,8 +9,10 @@ services:
       MYSQL_ROOT_PASSWORD: root
     volumes:
       - db_data:/var/lib/mysql
-      # Imported automatically only on first start (empty db_data volume)
-      - ./backup/mtapdhmghosting_victoryeratravel.sql:/docker-entrypoint-initdb.d/01-dump.sql:ro
+      - type: bind
+        source: "./backup - victoryeratravel/mtapdhmghosting_victoryeratravel.sql"
+        target: /docker-entrypoint-initdb.d/01-dump.sql
+        read_only: true
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s
@@ -48,5 +50,50 @@ services:
       PMA_HOST: db
       UPLOAD_LIMIT: 256M
 
+  diamond_db:
+    image: mariadb:10.5
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: diamond
+      MYSQL_PASSWORD: diamond_local_password
+      MYSQL_ROOT_PASSWORD: diamond_local_root_password
+    volumes:
+      - diamond_db_data:/var/lib/mysql
+      - type: bind
+        source: "./backup - diamonderacruise/database-full.sql"
+        target: /docker-entrypoint-initdb.d/01-dump.sql
+        read_only: true
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  diamond_wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      diamond_db:
+        condition: service_healthy
+    ports:
+      - "18090:80"
+    environment:
+      WORDPRESS_DB_HOST: diamond_db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: diamond
+      WORDPRESS_DB_PASSWORD: diamond_local_password
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://localhost:18090');
+        define('WP_SITEURL', 'http://localhost:18090');
+    volumes:
+      - ./diamonderalegendcruise.com:/var/www/html
+      - ./docker/php-local.ini:/usr/local/etc/php/conf.d/zz-local.ini:ro
+
 volumes:
   db_data:
+  diamond_db_data:

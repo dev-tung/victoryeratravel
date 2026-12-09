@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title">
+  <title id="title">An illustrated Ha Long Bay seascape</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#adc4c0"/><stop offset="1" stop-color="#e4d7b8"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#59878b"/><stop offset="1" stop-color="#102f40"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v550H0z"/>
+  <circle cx="1190" cy="210" r="95" fill="#f3e0ae" opacity=".8"/>
+  <path fill="#8ca5a0" d="M0 530l100-78 93 29 62-124 78 79 74 35 84-165 70 127 48 30 88-64 70 108 75-38 94-132 107 155 79-32 99-139 82 155 75-31 152 85v116H0z"/>
+  <path fill="#557d7b" d="M0 560l140-69 84 54 68-77 83 92 70-35 91 45 97-127 74 89 73-25 85 60 97-89 116 96 87-41 95 25 99-72 141 89v94H0z"/>
+  <path fill="url(#water)" d="M0 565h1600v435H0z"/>
+  <g fill="none" stroke="#e5ddc2" opacity=".25"><path d="M0 645h430m90 0h710m45 0h325M180 704h260m145 0h600m70 0h180M0 770h340m130 0h750m80 0h300M135 850h520m110 0h700M0 925h510m70 0h830" stroke-width="3"/></g>
+</svg>

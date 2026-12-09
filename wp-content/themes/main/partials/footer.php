@@ -20,7 +20,7 @@
           <div class="footer-info">
             <div class="footer-info__company">
               <h3 class="footer-info__h3">Victory Era Travel Company</h3>
-              <p class="footer__text">Address: No 15 Nguyen The Ruc Street, Bo De Ward, Ha Noi</p>
+              <p class="footer__text">Address: No 19 Nguyen The Ruc Street, Bo De Ward, Ha Noi</p>
             </div>
             <section class="footer__links">
               <nav class="footer-nav">
