@@ -6,3 +6,5 @@
     <a class="button button-dark" href="<?php echo esc_url(dec_url()); ?>">Return home <?php echo dec_arrow_icon(); ?></a>
 </main>
 <?php get_footer(); ?>
+
+

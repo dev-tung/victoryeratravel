@@ -47,6 +47,26 @@ function vet_setup()
 add_action('after_setup_theme', 'vet_setup');
 add_action('after_switch_theme', 'flush_rewrite_rules');
 
+function vet_order_travel_insights($query)
+{
+    if (!is_admin() && $query->is_main_query() && $query->is_category('travel-insights')) {
+        $query->set('orderby', array('date' => 'DESC', 'ID' => 'DESC'));
+    }
+}
+add_action('pre_get_posts', 'vet_order_travel_insights');
+
+function vet_insights_toc_enabled($enabled)
+{
+    return is_singular('post') && has_category('travel-insights', get_queried_object_id()) ? false : $enabled;
+}
+add_filter('eztoc_do_shortcode', 'vet_insights_toc_enabled');
+
+function vet_insights_heading_anchors_enabled($enabled)
+{
+    return is_singular('post') && has_category('travel-insights', get_queried_object_id()) ? true : $enabled;
+}
+add_filter('ez_toc_get_option_generate_toc_link_ids', 'vet_insights_heading_anchors_enabled');
+
 function vet_enqueue_assets()
 {
     $theme_uri = get_template_directory_uri();
@@ -141,6 +161,33 @@ function vet_product_category_url($slug)
 {
     return add_query_arg('category', $slug, get_post_type_archive_link('product'));
 }
+
+function vet_redirect_merged_day_cruise_category()
+{
+    if (is_admin()) {
+        return;
+    }
+
+    $args = wp_unslash($_GET);
+    $is_product_archive = is_post_type_archive('product')
+        || (isset($args['post_type']) && $args['post_type'] === 'product')
+        || (!isset($args['post_type']) && isset($args['s']) && is_string($args['s']) && $args['s'] !== '');
+    $old_category = 'halong-day-cruise-2';
+    $has_old_filter = $is_product_archive
+        && ((isset($args['category']) && $args['category'] === $old_category)
+            || (isset($args['c']) && $args['c'] === $old_category));
+    $has_old_term = isset($args['product_category']) && $args['product_category'] === $old_category;
+
+    if (!$has_old_filter && !$has_old_term) {
+        return;
+    }
+
+    unset($args['c'], $args['product_category']);
+    $args['category'] = 'halong-day-cruise';
+    wp_safe_redirect(add_query_arg($args, get_post_type_archive_link('product')), 301);
+    exit;
+}
+add_action('template_redirect', 'vet_redirect_merged_day_cruise_category', 0);
 
 function vet_redirect_product_category_search()
 {
