@@ -238,6 +238,11 @@ h1 em,h2 em { color:#bc9b60; font-weight:400; }
 .form-status { padding:12px; font-size:12px; }
 .form-status--success { color:#165234; background:#dcefe1; }
 .form-status--error { color:#8b2f27; background:#f9e3df; }
+.form-grid [aria-invalid="true"] { border-color:#b3392e; background:#fffafa; }
+.field-error { color:#a5342a; font-size:11px; font-weight:500; }
+.booking-form .button.is-loading { cursor:progress; opacity:.85; transform:none; }
+.button-spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,.35); border-top-color:white; border-radius:50%; animation:button-spin .7s linear infinite; }
+@keyframes button-spin { to { transform:rotate(360deg); } }
 .entry { max-width:850px; margin:auto; }
 .entry h1 { font:48px var(--serif); }
 h1 em,h2 em { background:linear-gradient(110deg,#b18a43 4%,#ecd58f 48%,#b18a43 94%); -webkit-background-clip:text; background-clip:text; color:transparent; }

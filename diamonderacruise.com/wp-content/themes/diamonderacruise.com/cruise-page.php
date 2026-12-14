@@ -84,11 +84,16 @@ get_header();
         <section class="section wrap contact-layout"><div><p class="eyebrow"><span></span> WE'RE HERE TO HELP</p><h2>Let's plan something <em>special.</em></h2><p>Questions about the cruise, your itinerary or a group booking? Get in touch with our team.</p><a class="button button-dark" href="<?php echo esc_url(dec_url('book-now')); ?>">Send an enquiry <?php echo dec_arrow_icon(); ?></a></div>        <div class="contact-card"><h3>Contact details</h3><p><strong>Head office</strong><br>No 19 Nguyen The Ruc Street, Bo De Ward, Ha Noi</p><p><strong>Hotline</strong><br><a href="tel:+84824352222">+84 824 352 222</a></p><p><strong>Email</strong><br><a href="mailto:info@diamonderacruise.com">info@diamonderacruise.com</a></p><div class="contact-links"><a href="https://wa.me/84824352222">WhatsApp <?php echo dec_arrow_icon(); ?></a><a href="https://zalo.me/84824352222">Zalo <?php echo dec_arrow_icon(); ?></a></div></div></section>
     <?php else : ?>
         <section class="section wrap booking-layout" id="booking"><div><p class="eyebrow"><span></span> YOUR JOURNEY STARTS HERE</p><h2>Let's make it <em>memorable.</em></h2><p>Tell us about your plans and our team will contact you to confirm availability, pricing and payment arrangements. This form is an enquiry, not an instant booking.</p><div class="booking-contact"><span>Prefer to speak with us?</span><a href="tel:+84824352222">+84 824 352 222</a><a href="mailto:info@diamonderacruise.com">info@diamonderacruise.com</a></div></div>
-            <form class="booking-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+            <form class="booking-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" novalidate>
                 <h3>Booking enquiry</h3>
                 <?php
                 $status = isset($_GET['booking']) && is_string($_GET['booking']) ? sanitize_key(wp_unslash($_GET['booking'])) : '';
-                $messages = array('sent' => 'Your enquiry has been sent. Our team will be in touch.', 'failed' => 'Your enquiry could not be sent. Please contact us by phone or email.', 'expired' => 'The form expired. Please complete it again.', 'invalid' => 'Please check all required details and try again.');
+                $messages = dec_booking_messages();
+                if ($status === 'invalid') {
+                    $field_labels = dec_booking_field_labels();
+                    $invalid_fields = isset($_GET['fields']) && is_string($_GET['fields']) ? array_intersect_key($field_labels, array_flip(explode(',', sanitize_text_field(wp_unslash($_GET['fields']))))) : array();
+                    $messages['invalid'] = $invalid_fields ? 'Please check the following details and try again: ' . implode(', ', $invalid_fields) . '.' : 'Please check all required details and try again.';
+                }
                 if (isset($messages[$status])) : ?><p class="form-status <?php echo $status === 'sent' ? 'form-status--success' : 'form-status--error'; ?>" role="status"><?php echo esc_html($messages[$status]); ?></p><?php endif; ?>
                 <input type="hidden" name="action" value="dec_booking">
                 <?php wp_nonce_field('dec_booking', 'dec_nonce'); ?>
@@ -109,7 +114,7 @@ get_header();
                     <label>Children <input type="number" name="children" min="0" max="130" value="0" required></label>
                     <label class="form-full">Transfer preference <select name="package" required><option value="With limousine transfer">Enquire about limousine transport</option><option value="Without limousine transfer">No limousine transport requested</option></select></label>
                     <label class="form-full">Other requests <textarea name="message" rows="4" maxlength="2000"></textarea></label>
-                    <label class="honeypot" aria-hidden="true">Leave this field empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+                    <label class="honeypot" aria-hidden="true">Leave this field empty <input name="dec_hp" type="text" tabindex="-1" autocomplete="off"></label>
                 </div>
                 <button class="button button-dark" type="submit">Send booking enquiry <?php echo dec_arrow_icon(); ?></button><p class="form-note">Your details will be used to respond to your enquiry. Payment is arranged separately after confirmation.</p>
             </form>

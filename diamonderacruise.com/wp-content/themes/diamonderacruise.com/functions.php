@@ -182,28 +182,101 @@ function dec_arrow_down_icon()
     return '<svg class="dec-arrow-icon dec-arrow-icon--down" aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3v10m-3.5-3.5L8 13l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-function dec_booking_url($status)
+function dec_booking_url($status, $fields = array())
 {
-    return add_query_arg('booking', $status, dec_url('book-now')) . '#booking';
+    $args = array('booking' => $status);
+    if ($fields) {
+        $args['fields'] = implode(',', $fields);
+    }
+    return add_query_arg($args, dec_url('book-now')) . '#booking';
+}
+
+function dec_booking_messages()
+{
+    return array('sent' => 'Your enquiry has been sent. Our team will be in touch.', 'failed' => 'Your enquiry could not be sent. Please contact us by phone or email.', 'expired' => 'The form expired. Please refresh the page and complete it again.', 'invalid' => 'Please correct the highlighted fields below.');
+}
+
+function dec_booking_field_labels()
+{
+    return array('ship' => 'Cruise', 'first_name' => 'First name', 'last_name' => 'Last name', 'email' => 'Email', 'phone' => 'Phone number', 'country' => 'Country of residence', 'date' => 'Departure date', 'adults' => 'Adults', 'children' => 'Children', 'package' => 'Transfer preference');
+}
+
+// Field => message for every field that fails validation. Keep in sync with the checks in site.js.
+function dec_booking_errors($values)
+{
+    $errors = array();
+    if (!dec_ship_visible($values['ship'])) {
+        $errors['ship'] = 'Please choose a cruise.';
+    }
+    if (!$values['first_name']) {
+        $errors['first_name'] = 'Please enter your first name.';
+    }
+    if (!$values['last_name']) {
+        $errors['last_name'] = 'Please enter your last name.';
+    }
+    if (!$values['email']) {
+        $errors['email'] = 'Please enter your email address.';
+    } elseif (!is_email($values['email'])) {
+        $errors['email'] = 'Please enter a valid email address, e.g. name@example.com.';
+    }
+    if (!$values['phone']) {
+        $errors['phone'] = 'Please enter your phone number.';
+    } elseif (!preg_match('/^\+?[0-9 ().-]{6,50}$/', $values['phone'])) {
+        $errors['phone'] = 'Please enter a valid phone number (at least 6 digits), e.g. +84 824 352 222.';
+    }
+    if (!$values['country']) {
+        $errors['country'] = 'Please enter your country of residence.';
+    }
+    $date = DateTime::createFromFormat('!Y-m-d', $values['date']);
+    if (!$values['date']) {
+        $errors['date'] = 'Please choose a departure date.';
+    } elseif (!$date || $date->format('Y-m-d') !== $values['date']) {
+        $errors['date'] = 'Please choose a valid departure date.';
+    } elseif ($values['date'] < current_time('Y-m-d')) {
+        $errors['date'] = 'The departure date cannot be in the past.';
+    }
+    if (!ctype_digit($values['adults']) || (int) $values['adults'] < 1 || (int) $values['adults'] > 130) {
+        $errors['adults'] = 'Please enter a whole number from 1 to 130.';
+    }
+    if (!ctype_digit($values['children']) || (int) $values['children'] > 130) {
+        $errors['children'] = 'Please enter a whole number from 0 to 130.';
+    }
+    if (!in_array($values['package'], array('With limousine transfer', 'Without limousine transfer'), true)) {
+        $errors['package'] = 'Please choose a transfer preference.';
+    }
+    return $errors;
+}
+
+// Responds with JSON for the AJAX submit in site.js, or redirects back to the form without JS.
+function dec_booking_respond($status, $errors = array())
+{
+    if (!empty($_POST['ajax'])) {
+        $messages = dec_booking_messages();
+        wp_send_json(array('status' => $status, 'message' => $messages[$status], 'errors' => (object) $errors));
+    }
+    wp_safe_redirect(dec_booking_url($status, array_keys($errors)));
+    exit;
 }
 
 function dec_handle_booking()
 {
     if (!isset($_POST['dec_nonce']) || !is_string($_POST['dec_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['dec_nonce'])), 'dec_booking')) {
-        wp_safe_redirect(dec_booking_url('expired'));
-        exit;
+        dec_booking_respond('expired');
     }
-    $fields = array('first_name', 'last_name', 'email', 'phone', 'country', 'date', 'adults', 'children', 'ship', 'package', 'message', 'website');
+    $fields = array('first_name', 'last_name', 'email', 'phone', 'country', 'date', 'adults', 'children', 'ship', 'package', 'message', 'dec_hp');
     $values = array();
     foreach ($fields as $field) {
         $values[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? sanitize_text_field(wp_unslash($_POST[$field])) : '';
     }
-    $date = DateTime::createFromFormat('!Y-m-d', $values['date']);
-    $valid_date = $date && $date->format('Y-m-d') === $values['date'] && $values['date'] >= current_time('Y-m-d');
-    $valid_package = in_array($values['package'], array('With limousine transfer', 'Without limousine transfer'), true);
-    if ($values['website'] !== '' || !$values['first_name'] || !$values['last_name'] || !is_email($values['email']) || !$values['phone'] || !$values['country'] || !$valid_date || !ctype_digit($values['adults']) || (int) $values['adults'] < 1 || (int) $values['adults'] > 130 || !ctype_digit($values['children']) || (int) $values['children'] > 130 || !dec_ship_visible($values['ship']) || !$valid_package) {
-        wp_safe_redirect(dec_booking_url('invalid'));
-        exit;
+    $errors = dec_booking_errors($values);
+    // Honeypot for plain form posts only: browser autofill can fill the hidden field for real visitors,
+    // and the AJAX submit already requires JavaScript, which most spam bots do not run.
+    if ($values['dec_hp'] !== '' && empty($_POST['ajax'])) {
+        $errors['dec_hp'] = 'Spam check failed.';
+    }
+    if ($errors) {
+        error_log('dec_booking invalid fields: ' . implode(', ', array_keys($errors)));
+        dec_booking_respond('invalid', $errors);
     }
     $ships = dec_ships();
     $body = implode("\n", array(
@@ -218,9 +291,31 @@ function dec_handle_booking()
         'Package: ' . $values['package'],
         'Request: ' . $values['message'],
     ));
-    $sent = wp_mail('info@diamonderacruise.com', 'Diamond Era Cruise booking enquiry', $body, array('Reply-To: ' . $values['email']));
-    wp_safe_redirect(dec_booking_url($sent ? 'sent' : 'failed'));
-    exit;
+    // TODO: temporary test recipient, revert to info@diamonderacruise.com after testing.
+    $sent = wp_mail('tungbinhthaison@gmail.com', 'Diamond Era Cruise booking enquiry', $body, array('Reply-To: ' . $values['email']));
+    dec_booking_respond($sent ? 'sent' : 'failed');
 }
 add_action('admin_post_nopriv_dec_booking', 'dec_handle_booking');
 add_action('admin_post_dec_booking', 'dec_handle_booking');
+
+// Send mail through SMTP when SMTP_* env vars are set (the Docker image has no sendmail).
+add_action('phpmailer_init', function ($phpmailer) {
+    $host = getenv('SMTP_HOST');
+    if (!$host) {
+        return;
+    }
+    $phpmailer->isSMTP();
+    $phpmailer->Host = $host;
+    $phpmailer->Port = (int) (getenv('SMTP_PORT') ?: 587);
+    $phpmailer->SMTPSecure = getenv('SMTP_SECURE') ?: 'tls';
+    $phpmailer->SMTPAuth = true;
+    $phpmailer->Username = getenv('SMTP_USER');
+    $phpmailer->Password = getenv('SMTP_PASS');
+});
+// wp_mail validates the From address before phpmailer_init runs, and the default wordpress@localhost is rejected.
+add_filter('wp_mail_from', function ($from) {
+    return getenv('SMTP_HOST') && getenv('SMTP_USER') ? getenv('SMTP_USER') : $from;
+});
+add_filter('wp_mail_from_name', function ($name) {
+    return getenv('SMTP_HOST') ? 'Diamond Era Cruise' : $name;
+});

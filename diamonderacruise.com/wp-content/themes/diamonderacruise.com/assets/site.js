@@ -89,6 +89,165 @@ document.addEventListener('DOMContentLoaded', function () {
         updateBackToTopVisibility();
         window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
     }
+    var bookingForm = document.querySelector('.booking-form');
+    if (bookingForm) {
+        // Mirrors the server-side checks in dec_handle_booking().
+        var requiredMessages = {
+            ship: 'Please choose a cruise.',
+            first_name: 'Please enter your first name.',
+            last_name: 'Please enter your last name.',
+            email: 'Please enter your email address.',
+            phone: 'Please enter your phone number.',
+            country: 'Please enter your country of residence.',
+            date: 'Please choose a departure date.',
+            adults: 'Please enter the number of adults.',
+            children: 'Please enter the number of children (0 if none).',
+            package: 'Please choose a transfer preference.'
+        };
+        var bookingFieldError = function (field) {
+            var value = field.value.trim();
+            if (!value) {
+                return requiredMessages[field.name];
+            }
+            if (field.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                return 'Please enter a valid email address, e.g. name@example.com.';
+            }
+            if (field.name === 'phone' && !/^\+?[0-9 ().-]{6,50}$/.test(value)) {
+                return 'Please enter a valid phone number (at least 6 digits), e.g. +84 824 352 222.';
+            }
+            if (field.name === 'date' && field.min && value < field.min) {
+                return 'The departure date cannot be in the past.';
+            }
+            if (field.type === 'number' && (!/^\d+$/.test(value) || +value < +field.min || +value > +field.max)) {
+                return 'Please enter a whole number from ' + field.min + ' to ' + field.max + '.';
+            }
+            return '';
+        };
+        var showFieldError = function (field, message) {
+            var label = field.closest('label');
+            var error = label.querySelector('.field-error');
+            if (!message) {
+                field.removeAttribute('aria-invalid');
+                if (error) {
+                    error.remove();
+                }
+                return;
+            }
+            if (!error) {
+                error = document.createElement('span');
+                error.className = 'field-error';
+                label.appendChild(error);
+            }
+            error.textContent = message;
+            field.setAttribute('aria-invalid', 'true');
+        };
+        var bookingFields = Array.prototype.filter.call(bookingForm.elements, function (field) {
+            return requiredMessages.hasOwnProperty(field.name);
+        });
+        var bookingSummary = document.createElement('p');
+        bookingSummary.className = 'form-status form-status--error';
+        bookingSummary.setAttribute('role', 'alert');
+        bookingSummary.hidden = true;
+        bookingForm.querySelector('h3').after(bookingSummary);
+        var submitButton = bookingForm.querySelector('button[type="submit"]');
+        var submitLabel = submitButton.innerHTML;
+
+        bookingFields.forEach(function (field) {
+            var revalidate = function () {
+                if (field.hasAttribute('aria-invalid')) {
+                    showFieldError(field, bookingFieldError(field));
+                    bookingSummary.hidden = !bookingForm.querySelector('[aria-invalid="true"]');
+                }
+            };
+            field.addEventListener('input', revalidate);
+            field.addEventListener('change', revalidate);
+            field.addEventListener('blur', function () {
+                if (field.value.trim()) {
+                    showFieldError(field, bookingFieldError(field));
+                }
+            });
+        });
+
+        var showBookingStatus = function (message, success) {
+            var serverStatus = bookingForm.querySelector('.form-status[role="status"]');
+            if (serverStatus) {
+                serverStatus.remove();
+            }
+            bookingSummary.textContent = message;
+            bookingSummary.className = 'form-status ' + (success ? 'form-status--success' : 'form-status--error');
+            bookingSummary.hidden = false;
+        };
+        var setBookingLoading = function (loading) {
+            bookingForm.classList.toggle('is-submitting', loading);
+            bookingForm.setAttribute('aria-busy', String(loading));
+            submitButton.classList.toggle('is-loading', loading);
+            submitButton.disabled = loading;
+            submitButton.innerHTML = loading ? '<span class="button-spinner" aria-hidden="true"></span> Sending…' : submitLabel;
+        };
+        var showInvalidFields = function (invalid, message) {
+            showBookingStatus(message || (invalid.length === 1 ? 'Please correct the highlighted field below.' : 'Please correct the ' + invalid.length + ' highlighted fields below.'), false);
+            if (invalid.length) {
+                invalid[0].scrollIntoView({ block: 'center' });
+                invalid[0].focus({ preventScroll: true });
+            } else {
+                bookingSummary.scrollIntoView({ block: 'center' });
+            }
+        };
+
+        bookingForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (bookingForm.classList.contains('is-submitting')) {
+                return;
+            }
+            var invalid = bookingFields.filter(function (field) {
+                var message = bookingFieldError(field);
+                showFieldError(field, message);
+                return message;
+            });
+            if (invalid.length) {
+                showInvalidFields(invalid);
+                return;
+            }
+            bookingSummary.hidden = true;
+            setBookingLoading(true);
+            var data = new FormData(bookingForm);
+            data.append('ajax', '1');
+            // getAttribute: the hidden <input name="action"> shadows bookingForm.action.
+            fetch(bookingForm.getAttribute('action'), { method: 'POST', body: data, credentials: 'same-origin' })
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (result) {
+                    if (result.status === 'invalid') {
+                        // Server-side errors the browser checks did not catch.
+                        var serverInvalid = [];
+                        var otherMessage = '';
+                        Object.keys(result.errors).forEach(function (name) {
+                            var field = bookingForm.elements[name];
+                            if (field && requiredMessages.hasOwnProperty(name)) {
+                                showFieldError(field, result.errors[name]);
+                                serverInvalid.push(field);
+                            } else {
+                                otherMessage = result.errors[name];
+                            }
+                        });
+                        showInvalidFields(serverInvalid, serverInvalid.length ? '' : otherMessage);
+                        return;
+                    }
+                    showBookingStatus(result.message, result.status === 'sent');
+                    bookingSummary.scrollIntoView({ block: 'center' });
+                    if (result.status === 'sent') {
+                        bookingForm.reset();
+                    }
+                })
+                .catch(function () {
+                    showBookingStatus('Your enquiry could not be sent. Please check your connection or contact us by phone or email.', false);
+                })
+                .then(function () {
+                    setBookingLoading(false);
+                });
+        });
+    }
     if (!toggle || !navigation) {
         return;
     }

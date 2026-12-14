@@ -1,5 +1,7 @@
 # Per-environment secrets (create manually on each server, never commit)
 wp-config-env.php
+.env
+analyzing/
 
 # Local development / database dumps
 backup/
