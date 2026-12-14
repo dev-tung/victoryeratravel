@@ -22,7 +22,21 @@ The optional `dec_ship_visibility` setting defaults to Diamond Era Cruise and ca
 
 The theme provides the cruise, itinerary, cancellation policy, contact and booking pages itself, including the legacy `/itinerary.html` and `/contact-us/cruise` URLs. Sites without pretty permalinks use query-string links instead.
 
-Booking enquiries are sent to `info@diamonderacruise.com` using WordPress `wp_mail`. Configure and test mail delivery on the destination server; the form reports a delivery failure when WordPress cannot send. It does not collect payment or confirm availability.
+Booking enquiries are sent to `booking@diamonderacruise.com` using WordPress `wp_mail`. It does not collect payment or confirm availability.
+
+Mail settings are read from constants in `wp-config.php` (not in git; the same on local Docker and production). Add them above the "stop editing" line, then submit a test enquiry:
+
+```php
+define('SMTP_HOST', 'smtp.gmail.com');
+define('SMTP_PORT', 587);
+define('SMTP_SECURE', 'tls');
+define('SMTP_USER', 'booking@diamonderacruise.com');
+define('SMTP_PASS', 'app-password');
+// Optional: send enquiries somewhere else while testing; remove to use booking@diamonderacruise.com.
+define('DEC_BOOKING_EMAIL', 'someone@example.com');
+```
+
+Without `SMTP_HOST`, WordPress falls back to the server's PHP `mail()`. Rejected submissions are logged to the PHP error log as `dec_booking invalid fields: ...`.
 
 Under **Appearance → Hiển thị tàu**, an administrator can display both vessels, only Diamond Era Cruise (the default), or only Diamond Era Legend Cruise. The setting applies across navigation, the home page, detail pages and the booking form; hidden vessels' detail pages return 404 and booking requests for them are rejected. The Legend imagery is an original illustration, not a photograph of the ship, and its content and itinerary are placeholders pending confirmed details.
 

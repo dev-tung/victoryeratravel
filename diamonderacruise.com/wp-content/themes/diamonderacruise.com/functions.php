@@ -291,31 +291,36 @@ function dec_handle_booking()
         'Package: ' . $values['package'],
         'Request: ' . $values['message'],
     ));
-    // TODO: temporary test recipient, revert to info@diamonderacruise.com after testing.
-    $sent = wp_mail('tungbinhthaison@gmail.com', 'Diamond Era Cruise booking enquiry', $body, array('Reply-To: ' . $values['email']));
+    $sent = wp_mail(dec_config('DEC_BOOKING_EMAIL', 'booking@diamonderacruise.com'), 'Diamond Era Cruise booking enquiry', $body, array('Reply-To: ' . $values['email']));
     dec_booking_respond($sent ? 'sent' : 'failed');
 }
 add_action('admin_post_nopriv_dec_booking', 'dec_handle_booking');
 add_action('admin_post_dec_booking', 'dec_handle_booking');
 
-// Send mail through SMTP when SMTP_* env vars are set (the Docker image has no sendmail).
+// Reads an optional setting defined as a constant in wp-config.php (not in git).
+function dec_config($name, $default = '')
+{
+    return defined($name) ? constant($name) : $default;
+}
+
+// Send mail through SMTP when SMTP_HOST is configured (the local Docker image has no sendmail).
 add_action('phpmailer_init', function ($phpmailer) {
-    $host = getenv('SMTP_HOST');
+    $host = dec_config('SMTP_HOST');
     if (!$host) {
         return;
     }
     $phpmailer->isSMTP();
     $phpmailer->Host = $host;
-    $phpmailer->Port = (int) (getenv('SMTP_PORT') ?: 587);
-    $phpmailer->SMTPSecure = getenv('SMTP_SECURE') ?: 'tls';
+    $phpmailer->Port = (int) dec_config('SMTP_PORT', 587);
+    $phpmailer->SMTPSecure = dec_config('SMTP_SECURE', 'tls');
     $phpmailer->SMTPAuth = true;
-    $phpmailer->Username = getenv('SMTP_USER');
-    $phpmailer->Password = getenv('SMTP_PASS');
+    $phpmailer->Username = dec_config('SMTP_USER');
+    $phpmailer->Password = dec_config('SMTP_PASS');
 });
 // wp_mail validates the From address before phpmailer_init runs, and the default wordpress@localhost is rejected.
 add_filter('wp_mail_from', function ($from) {
-    return getenv('SMTP_HOST') && getenv('SMTP_USER') ? getenv('SMTP_USER') : $from;
+    return dec_config('SMTP_HOST') && dec_config('SMTP_USER') ? dec_config('SMTP_USER') : $from;
 });
 add_filter('wp_mail_from_name', function ($name) {
-    return getenv('SMTP_HOST') ? 'Diamond Era Cruise' : $name;
+    return dec_config('SMTP_HOST') ? 'Diamond Era Cruise' : $name;
 });

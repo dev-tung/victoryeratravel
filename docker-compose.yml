@@ -90,12 +90,6 @@ services:
       WORDPRESS_CONFIG_EXTRA: |
         define('WP_HOME', 'http://localhost:18090');
         define('WP_SITEURL', 'http://localhost:18090');
-      # SMTP credentials come from .env (not committed)
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_SECURE: ${SMTP_SECURE:-tls}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
     volumes:
       - ./diamonderacruise.com:/var/www/html
       - ./docker/php-local.ini:/usr/local/etc/php/conf.d/zz-local.ini:ro
