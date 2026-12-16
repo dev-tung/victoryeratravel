@@ -101,7 +101,8 @@ document.addEventListener('DOMContentLoaded', function () {
             country: 'Please enter your country of residence.',
             date: 'Please choose a departure date.',
             adults: 'Please enter the number of adults.',
-            children: 'Please enter the number of children (0 if none).',
+            children: 'Please enter the number of children aged 5–8 (0 if none).',
+            infants: 'Please enter the number of children aged 0–4 (0 if none).',
             package: 'Please choose a transfer preference.'
         };
         var bookingFieldError = function (field) {
@@ -151,6 +152,74 @@ document.addEventListener('DOMContentLoaded', function () {
         bookingForm.querySelector('h3').after(bookingSummary);
         var submitButton = bookingForm.querySelector('button[type="submit"]');
         var submitLabel = submitButton.innerHTML;
+        var submitIcon = submitButton.querySelector('svg') ? submitButton.querySelector('svg').outerHTML : '';
+
+        // Live total for ships sold online. Mirrors dec_booking_quote() in booking-payment.php.
+        var prices = JSON.parse(bookingForm.getAttribute('data-prices') || '{}');
+        var priceFormat = JSON.parse(bookingForm.getAttribute('data-price-format') || '{}');
+        var bookingTotal = bookingForm.querySelector('.booking-total');
+        var isPayable = false;
+        var formatPrice = function (amount) {
+            var parts = amount.toFixed(priceFormat.decimals).split('.');
+            var number = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, priceFormat.thousand) + (parts[1] ? priceFormat.decimal + parts[1] : '');
+            return {
+                left: priceFormat.symbol + number,
+                right: number + priceFormat.symbol,
+                left_space: priceFormat.symbol + ' ' + number,
+                right_space: number + ' ' + priceFormat.symbol
+            }[priceFormat.position] || number + ' ' + priceFormat.symbol;
+        };
+        var roundPrice = function (amount) {
+            var factor = Math.pow(10, priceFormat.decimals);
+            return Math.round(amount * factor) / factor;
+        };
+        var updateBookingTotal = function () {
+            var elements = bookingForm.elements;
+            var rules = prices[elements.ship.value];
+            var adult = rules ? rules.packages[elements['package'].value] : 0;
+            isPayable = adult > 0;
+            submitLabel = (isPayable ? 'Continue to payment ' : 'Send booking enquiry ') + submitIcon;
+            if (!bookingForm.classList.contains('is-submitting')) {
+                submitButton.innerHTML = submitLabel;
+            }
+            if (!bookingTotal) {
+                return;
+            }
+            var count = function (name) {
+                return /^\d+$/.test(elements[name].value) ? +elements[name].value : 0;
+            };
+            var adults = count('adults');
+            var children = count('children');
+            var infants = count('infants');
+            bookingTotal.hidden = !isPayable || !adults;
+            if (bookingTotal.hidden) {
+                return;
+            }
+            var child = roundPrice(adult * rules.child_percent / 100);
+            var paidInfants = Math.max(0, infants - 1);
+            var lines = [['Adults (9+)', adults + ' × ' + formatPrice(adult)]];
+            if (children) {
+                lines.push(['Children (5–8)', children + ' × ' + formatPrice(child)]);
+            }
+            if (infants) {
+                lines.push(['Children (0–4)', paidInfants ? '1 free, ' + paidInfants + ' × ' + formatPrice(rules.infant_extra) : '1 free']);
+            }
+            var list = bookingTotal.querySelector('dl');
+            list.textContent = '';
+            lines.forEach(function (line) {
+                var term = document.createElement('dt');
+                var detail = document.createElement('dd');
+                term.textContent = line[0];
+                detail.textContent = line[1];
+                list.append(term, detail);
+            });
+            bookingTotal.querySelector('strong').textContent = formatPrice(adults * adult + children * child + paidInfants * rules.infant_extra);
+        };
+        ['ship', 'package', 'adults', 'children', 'infants'].forEach(function (name) {
+            bookingForm.elements[name].addEventListener('input', updateBookingTotal);
+            bookingForm.elements[name].addEventListener('change', updateBookingTotal);
+        });
+        updateBookingTotal();
 
         bookingFields.forEach(function (field) {
             var revalidate = function () {
@@ -182,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
             bookingForm.setAttribute('aria-busy', String(loading));
             submitButton.classList.toggle('is-loading', loading);
             submitButton.disabled = loading;
-            submitButton.innerHTML = loading ? '<span class="button-spinner" aria-hidden="true"></span> Sending…' : submitLabel;
+            submitButton.innerHTML = loading ? '<span class="button-spinner" aria-hidden="true"></span> ' + (isPayable ? 'Preparing payment…' : 'Sending…') : submitLabel;
         };
         var showInvalidFields = function (invalid, message) {
             showBookingStatus(message || (invalid.length === 1 ? 'Please correct the highlighted field below.' : 'Please correct the ' + invalid.length + ' highlighted fields below.'), false);
@@ -218,6 +287,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     return response.json();
                 })
                 .then(function (result) {
+                    if (result.status === 'payment' && result.redirect) {
+                        showBookingStatus(result.message, true);
+                        window.location.assign(result.redirect);
+                        // Keep the form locked while the payment page loads.
+                        return new Promise(function () {});
+                    }
                     if (result.status === 'invalid') {
                         // Server-side errors the browser checks did not catch.
                         var serverInvalid = [];
@@ -238,6 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     bookingSummary.scrollIntoView({ block: 'center' });
                     if (result.status === 'sent') {
                         bookingForm.reset();
+                        updateBookingTotal();
                     }
                 })
                 .catch(function () {

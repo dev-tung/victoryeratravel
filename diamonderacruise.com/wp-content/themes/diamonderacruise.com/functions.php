@@ -193,12 +193,12 @@ function dec_booking_url($status, $fields = array())
 
 function dec_booking_messages()
 {
-    return array('sent' => 'Your enquiry has been sent. Our team will be in touch.', 'failed' => 'Your enquiry could not be sent. Please contact us by phone or email.', 'expired' => 'The form expired. Please refresh the page and complete it again.', 'invalid' => 'Please correct the highlighted fields below.');
+    return array('sent' => 'Your enquiry has been sent. Our team will be in touch.', 'payment' => 'Taking you to secure payment…', 'failed' => 'Your enquiry could not be sent. Please contact us by phone or email.', 'expired' => 'The form expired. Please refresh the page and complete it again.', 'invalid' => 'Please correct the highlighted fields below.');
 }
 
 function dec_booking_field_labels()
 {
-    return array('ship' => 'Cruise', 'first_name' => 'First name', 'last_name' => 'Last name', 'email' => 'Email', 'phone' => 'Phone number', 'country' => 'Country of residence', 'date' => 'Departure date', 'adults' => 'Adults', 'children' => 'Children', 'package' => 'Transfer preference');
+    return array('ship' => 'Cruise', 'first_name' => 'First name', 'last_name' => 'Last name', 'email' => 'Email', 'phone' => 'Phone number', 'country' => 'Country of residence', 'date' => 'Departure date', 'adults' => 'Adults (9+)', 'children' => 'Children (5–8)', 'infants' => 'Children (0–4)', 'package' => 'Transfer preference');
 }
 
 // Field => message for every field that fails validation. Keep in sync with the checks in site.js.
@@ -238,8 +238,10 @@ function dec_booking_errors($values)
     if (!ctype_digit($values['adults']) || (int) $values['adults'] < 1 || (int) $values['adults'] > 130) {
         $errors['adults'] = 'Please enter a whole number from 1 to 130.';
     }
-    if (!ctype_digit($values['children']) || (int) $values['children'] > 130) {
-        $errors['children'] = 'Please enter a whole number from 0 to 130.';
+    foreach (array('children', 'infants') as $field) {
+        if (!ctype_digit($values[$field]) || (int) $values[$field] > 130) {
+            $errors[$field] = 'Please enter a whole number from 0 to 130.';
+        }
     }
     if (!in_array($values['package'], array('With limousine transfer', 'Without limousine transfer'), true)) {
         $errors['package'] = 'Please choose a transfer preference.';
@@ -247,14 +249,14 @@ function dec_booking_errors($values)
     return $errors;
 }
 
-// Responds with JSON for the AJAX submit in site.js, or redirects back to the form without JS.
-function dec_booking_respond($status, $errors = array())
+// Responds with JSON for the AJAX submit in site.js, or redirects without JS: to $redirect (the payment page) or back to the form.
+function dec_booking_respond($status, $errors = array(), $redirect = '')
 {
     if (!empty($_POST['ajax'])) {
         $messages = dec_booking_messages();
-        wp_send_json(array('status' => $status, 'message' => $messages[$status], 'errors' => (object) $errors));
+        wp_send_json(array('status' => $status, 'message' => $messages[$status], 'errors' => (object) $errors, 'redirect' => $redirect));
     }
-    wp_safe_redirect(dec_booking_url($status, array_keys($errors)));
+    wp_safe_redirect($redirect ? $redirect : dec_booking_url($status, array_keys($errors)));
     exit;
 }
 
@@ -263,7 +265,7 @@ function dec_handle_booking()
     if (!isset($_POST['dec_nonce']) || !is_string($_POST['dec_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['dec_nonce'])), 'dec_booking')) {
         dec_booking_respond('expired');
     }
-    $fields = array('first_name', 'last_name', 'email', 'phone', 'country', 'date', 'adults', 'children', 'ship', 'package', 'message', 'dec_hp');
+    $fields = array('first_name', 'last_name', 'email', 'phone', 'country', 'date', 'adults', 'children', 'infants', 'ship', 'package', 'message', 'dec_hp');
     $values = array();
     foreach ($fields as $field) {
         $values[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? sanitize_text_field(wp_unslash($_POST[$field])) : '';
@@ -278,6 +280,13 @@ function dec_handle_booking()
         error_log('dec_booking invalid fields: ' . implode(', ', array_keys($errors)));
         dec_booking_respond('invalid', $errors);
     }
+    // Priced ship/package: create an order and send the guest to pay. If that fails, fall back to a plain enquiry.
+    $quote = dec_booking_quote($values);
+    $order = $quote ? dec_create_booking_order($values, $quote) : null;
+    if (is_wp_error($order)) {
+        error_log('dec_booking order failed: ' . $order->get_error_message());
+        $order = null;
+    }
     $ships = dec_ships();
     $body = implode("\n", array(
         'Cruise: ' . $ships[$values['ship']]['name'],
@@ -286,22 +295,41 @@ function dec_handle_booking()
         'Phone: ' . $values['phone'],
         'Country: ' . $values['country'],
         'Departure: ' . $values['date'],
-        'Adults: ' . $values['adults'],
-        'Children: ' . $values['children'],
+        'Adults (9+): ' . $values['adults'],
+        'Children (5–8): ' . $values['children'],
+        'Children (0–4): ' . $values['infants'],
         'Package: ' . $values['package'],
         'Request: ' . $values['message'],
     ));
-    $sent = wp_mail(dec_config('DEC_BOOKING_EMAIL', 'booking@diamonderacruise.com'), 'Diamond Era Cruise booking enquiry', $body, array('Reply-To: ' . $values['email']));
+    if ($order) {
+        $body .= "\n\nOnline payment: order #" . $order->get_order_number() . ', total ' . dec_format_price($order->get_total()) . ", awaiting payment.\nYou will receive a separate WooCommerce email when it is paid.\n" . $order->get_edit_order_url();
+    }
+    $sent = wp_mail(dec_config('DEC_BOOKING_EMAIL', 'booking@diamonderacruise.com'), $order ? 'Diamond Era Cruise booking #' . $order->get_order_number() . ' (awaiting payment)' : 'Diamond Era Cruise booking enquiry', $body, array('Reply-To: ' . $values['email']));
+    if ($order) {
+        dec_booking_respond('payment', array(), $order->get_checkout_payment_url());
+    }
     dec_booking_respond($sent ? 'sent' : 'failed');
 }
 add_action('admin_post_nopriv_dec_booking', 'dec_handle_booking');
 add_action('admin_post_dec_booking', 'dec_handle_booking');
+
+require get_template_directory() . '/booking-payment.php';
 
 // Reads an optional setting defined as a constant in wp-config.php (not in git).
 function dec_config($name, $default = '')
 {
     return defined($name) ? constant($name) : $default;
 }
+
+// Define DEC_DISABLE_EMAIL as true in wp-config.php to stop all outgoing mail (booking and WooCommerce emails).
+// wp_mail() still reports success so forms and orders carry on; each skipped email is logged.
+add_filter('pre_wp_mail', function ($return, $atts) {
+    if (!dec_config('DEC_DISABLE_EMAIL')) {
+        return $return;
+    }
+    error_log('DEC_DISABLE_EMAIL: not sent to ' . implode(', ', (array) $atts['to']) . ': ' . $atts['subject']);
+    return true;
+}, 10, 2);
 
 // Send mail through SMTP when SMTP_HOST is configured (the local Docker image has no sendmail).
 add_action('phpmailer_init', function ($phpmailer) {

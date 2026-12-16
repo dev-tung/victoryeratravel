@@ -5,6 +5,9 @@ if (!defined('ABSPATH')) {
 }
 
 require_once get_template_directory() . '/inc/admin-fields.php';
+require_once get_template_directory() . '/inc/services.php';
+require_once get_template_directory() . '/inc/service-fields.php';
+require_once get_template_directory() . '/inc/service-content.php';
 
 function vet_setup()
 {
@@ -96,6 +99,16 @@ function vet_enqueue_assets()
             $theme_uri . '/assets/js/gallery-lightbox.js',
             array(),
             file_exists($gallery_script) ? (string) filemtime($gallery_script) : '1.0.0',
+            true
+        );
+    }
+    if (is_page_template('template-service.php')) {
+        $service_script = $theme_path . '/assets/js/service-form.js';
+        wp_enqueue_script(
+            'victory-era-service-form',
+            $theme_uri . '/assets/js/service-form.js',
+            array(),
+            file_exists($service_script) ? (string) filemtime($service_script) : '1.0.0',
             true
         );
     }

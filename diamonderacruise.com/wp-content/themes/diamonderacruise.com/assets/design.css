@@ -234,6 +234,12 @@ h1 em,h2 em { color:#bc9b60; font-weight:400; }
 .form-full { grid-column:1 / -1; }
 .form-grid .honeypot { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
 .booking-form .button { margin-top:20px; }
+.booking-total { margin-top:20px; padding:16px 18px; border:1px solid var(--line); background:white; color:var(--ink); font-size:12px; }
+.booking-total dl { display:grid; grid-template-columns:1fr auto; gap:6px 16px; margin:0; }
+.booking-total dt { color:var(--muted); }
+.booking-total dd { margin:0; text-align:right; }
+.booking-total p { display:flex; justify-content:space-between; align-items:baseline; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); font-weight:600; }
+.booking-total strong { font:24px var(--serif); }
 .form-note { margin:12px 0 0; color:var(--muted); font-size:10px; }
 .form-status { padding:12px; font-size:12px; }
 .form-status--success { color:#165234; background:#dcefe1; }
