@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo giá tích hợp thanh toán 9Pay – diamonderacruise.com</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm; }
+  :root { --blue:#1f5fa8; --ink:#222; --muted:#555; --line:#d9e1ec; --stripe:#f3f6fa; --total:#e8eff8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#e9ecf1; color:var(--ink); font:14px/1.6 "Segoe UI", "Noto Sans", Arial, sans-serif; }
+  .page { width:210mm; min-height:297mm; margin:24px auto; padding:16mm 15mm; background:#fff; box-shadow:0 4px 20px rgba(0,0,0,.08); }
+  header { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding-bottom:10px; border-bottom:3px solid var(--blue); }
+  h1 { margin:0; color:var(--blue); font-size:27px; line-height:1.2; }
+  .meta { text-align:right; color:var(--muted); font-size:13.5px; line-height:1.7; }
+  .meta b { color:var(--ink); }
+  h2 { margin:26px 0 12px; padding-left:12px; border-left:5px solid var(--blue); color:var(--blue); font-size:19px; line-height:1.3; }
+  ul { margin:0 0 12px; padding-left:22px; }
+  li { margin:3px 0; }
+  a { color:var(--blue); }
+  table { width:100%; border-collapse:collapse; margin-bottom:6px; }
+  th { padding:9px 10px; background:var(--blue); color:#fff; font-weight:600; text-align:left; }
+  td { padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tbody tr:nth-child(odd) td { background:var(--stripe); }
+  .n { width:44px; text-align:center; }
+  .cost { width:120px; text-align:right; white-space:nowrap; }
+  tr.total td { background:var(--total); border-top:2px solid var(--blue); font-weight:700; font-size:15px; }
+  .note { margin-top:8px; color:var(--muted); font-size:13px; }
+  @media print {
+    body { background:#fff; line-height:1.5; }
+    .page { width:auto; min-height:0; margin:0; padding:0; box-shadow:none; }
+    h2 { margin:16px 0 8px; }
+    th, td { padding:6px 10px; }
+    th, td, tr.total td { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    tr { break-inside:avoid; }
+    h2 { break-after:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>BÁO GIÁ TÍCH HỢP<br>THANH TOÁN 9PAY</h1>
+    <div class="meta">
+      Khách hàng: <b>Victory Era Travel</b><br>
+      Đơn vị thực hiện: <b>Mạnh Dũng Tech</b><br>
+      Ngày: 17/12/2026
+    </div>
+  </header>
+
+  <h2>1. Tổng quan</h2>
+  <ul>
+    <li><strong>Mục tiêu:</strong> khách đặt tour trên web <a href="https://diamonderacruise.com">diamonderacruise.com</a> xem được tổng tiền ngay và thanh toán online qua cổng 9Pay. Đơn hàng tự cập nhật khi thanh toán xong.</li>
+    <li><strong>Phương thức thanh toán:</strong> thẻ quốc tế, thẻ ATM nội địa, ví 9Pay, chuyển khoản ngân hàng.</li>
+  </ul>
+  <table>
+    <thead><tr><th>Hạng mục</th><th>Nội dung</th></tr></thead>
+    <tbody>
+      <tr><td>Cổng thanh toán</td><td>9Pay, chạy thử trên sandbox trước khi lên chính thức</td></tr>
+      <tr><td>Gói tour</td><td>3 gói: Ha Long Package, Ha Noi Limousine Bus, Ha Noi Shuttle Bus</td></tr>
+      <tr><td>Tiền tệ</td><td>USD (9Pay quy đổi sang VNĐ khi trừ tiền thẻ)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Các phần cần làm</h2>
+  <table>
+    <thead><tr><th class="n">#</th><th style="width:170px">Phần</th><th>Nội dung chính</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>Cổng thanh toán 9Pay</td><td>Cài đặt và cấu hình 9Pay, kiểm tra chữ ký giao dịch, nhận kết quả tự động từ 9Pay (IPN), cập nhật trạng thái đơn: thành công, hủy, thất bại</td></tr>
+      <tr><td class="n">2</td><td>Form đặt tour</td><td>Chọn gói, ngày đi, số người lớn, trẻ 5–8 tuổi, trẻ 0–4 tuổi; tự tính tổng tiền; chuyển sang trang thanh toán 9Pay</td></tr>
+      <tr><td class="n">3</td><td>Quản trị giá tour</td><td>Trang admin để tự sửa giá từng gói: người lớn, trẻ em, bé 0–4 tuổi từ bé thứ hai</td></tr>
+      <tr><td class="n">4</td><td>Kiểm thử và go-live</td><td>Test toàn luồng trên sandbox, cấu hình key chính thức, đăng ký IPN với 9Pay, theo dõi giao dịch thật đầu tiên</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Báo giá</h2>
+  <table>
+    <thead><tr><th class="n">#</th><th>Hạng mục</th><th class="cost">Chi phí</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>Tích hợp cổng thanh toán 9Pay: cấu hình, kiểm tra chữ ký, nhận kết quả tự động (IPN), cập nhật trạng thái đơn</td><td class="cost">3.500.000đ</td></tr>
+      <tr><td class="n">2</td><td>Form đặt tour 3 gói, tự tính tiền theo số khách, trang quản trị giá tour</td><td class="cost">5.000.000đ</td></tr>
+      <tr><td class="n">3</td><td>Kiểm thử toàn luồng trên sandbox 9Pay: thanh toán thành công, hủy, thất bại, chặn kết quả giả mạo</td><td class="cost">1.500.000đ</td></tr>
+      <tr><td class="n">4</td><td>Go-live với key chính thức và bảo hành 3 tháng</td><td class="cost">2.000.000đ</td></tr>
+      <tr class="total"><td></td><td>Tổng cộng</td><td class="cost">12.000.000đ</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Chưa bao gồm phí giao dịch của 9Pay (9Pay thu trực tiếp theo hợp đồng với khách hàng). Khách hàng cung cấp tài khoản merchant 9Pay và key chính thức để go-live.</p>
+
+</div>
+</body>
+</html>
