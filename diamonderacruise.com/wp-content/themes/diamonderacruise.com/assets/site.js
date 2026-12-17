@@ -169,14 +169,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 right_space: number + ' ' + priceFormat.symbol
             }[priceFormat.position] || number + ' ' + priceFormat.symbol;
         };
-        var roundPrice = function (amount) {
-            var factor = Math.pow(10, priceFormat.decimals);
-            return Math.round(amount * factor) / factor;
-        };
         var updateBookingTotal = function () {
             var elements = bookingForm.elements;
-            var rules = prices[elements.ship.value];
-            var adult = rules ? rules.packages[elements['package'].value] : 0;
+            var rules = prices[elements.ship.value] && prices[elements.ship.value].packages[elements['package'].value];
+            var adult = rules ? rules.adult : 0;
             isPayable = adult > 0;
             submitLabel = (isPayable ? 'Continue to payment ' : 'Send booking enquiry ') + submitIcon;
             if (!bookingForm.classList.contains('is-submitting')) {
@@ -195,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (bookingTotal.hidden) {
                 return;
             }
-            var child = roundPrice(adult * rules.child_percent / 100);
+            var child = rules.child;
             var paidInfants = Math.max(0, infants - 1);
             var lines = [['Adults (9+)', adults + ' × ' + formatPrice(adult)]];
             if (children) {

@@ -232,6 +232,8 @@ h1 em,h2 em { color:#bc9b60; font-weight:400; }
 .form-grid input,.form-grid select,.form-grid textarea { width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #d6dad3; border-radius:0; color:var(--ink); background:white; font-size:13px; }
 .form-grid textarea { resize:vertical; }
 .form-full { grid-column:1 / -1; }
+.guest-counts { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,auto); column-gap:16px; row-gap:0; }
+.guest-counts label { grid-row:span 3; grid-template-rows:subgrid; row-gap:5px; }
 .form-grid .honeypot { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
 .booking-form .button { margin-top:20px; }
 .booking-total { margin-top:20px; padding:16px 18px; border:1px solid var(--line); background:white; color:var(--ink); font-size:12px; }
@@ -338,6 +340,8 @@ h1 em,h2 em { background:linear-gradient(110deg,#b18a43 4%,#ecd58f 48%,#b18a43 9
     .inclusions > div:first-child { grid-column:auto; }
     .form-grid { grid-template-columns:1fr; }
     .form-full { grid-column:auto; }
+    .guest-counts { display:contents; }
+    .guest-counts label { grid-row:auto; grid-template-rows:none; }
     .policy-list div { font-size:12px; }
 }
 @media(prefers-reduced-motion:reduce) {

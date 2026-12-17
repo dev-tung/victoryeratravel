@@ -48,6 +48,16 @@ function dec_ships()
     );
 }
 
+// Transfer preference options on the booking form; the key is what the form submits.
+function dec_packages()
+{
+    return array(
+        'halong' => 'Ha Long Package (Tuan Chau International Marina Port)',
+        'hanoi_limousine' => 'Ha Noi Package By Limousine Bus',
+        'hanoi_shuttle' => 'Ha Noi Package By Shuttle Bus',
+    );
+}
+
 function dec_visible_ships()
 {
     $selection = get_option('dec_ship_visibility', 'diamond');
@@ -243,7 +253,7 @@ function dec_booking_errors($values)
             $errors[$field] = 'Please enter a whole number from 0 to 130.';
         }
     }
-    if (!in_array($values['package'], array('With limousine transfer', 'Without limousine transfer'), true)) {
+    if (!isset(dec_packages()[$values['package']])) {
         $errors['package'] = 'Please choose a transfer preference.';
     }
     return $errors;
@@ -298,7 +308,7 @@ function dec_handle_booking()
         'Adults (9+): ' . $values['adults'],
         'Children (5–8): ' . $values['children'],
         'Children (0–4): ' . $values['infants'],
-        'Package: ' . $values['package'],
+        'Package: ' . dec_packages()[$values['package']],
         'Request: ' . $values['message'],
     ));
     if ($order) {

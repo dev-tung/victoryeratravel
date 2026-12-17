@@ -110,10 +110,12 @@ get_header();
                     <label>Phone number <input type="tel" name="phone" autocomplete="tel" maxlength="50" required></label>
                     <label>Country of residence <input type="text" name="country" autocomplete="country-name" maxlength="120" required></label>
                     <label>Departure date <input type="date" name="date" min="<?php echo esc_attr(current_time('Y-m-d')); ?>" required></label>
-                    <label>Adults (age 9+) <input type="number" name="adults" min="1" max="130" value="2" required></label>
-                    <label>Children aged 5–8 <input type="number" name="children" min="0" max="130" value="0" required></label>
-                    <label>Children aged 0–4 <input type="number" name="infants" min="0" max="130" value="0" required></label>
-                    <label class="form-full">Transfer preference <select name="package" required><option value="With limousine transfer">Hanoi package – with limousine transfer</option><option value="Without limousine transfer">Ha Long package – meet at the marina</option></select></label>
+                    <div class="form-full guest-counts">
+                        <label>Adults (age 9+) <input type="number" name="adults" min="1" max="130" value="2" required></label>
+                        <label>Children aged 5–8 <input type="number" name="children" min="0" max="130" value="0" required></label>
+                        <label>Children aged 0–4 <input type="number" name="infants" min="0" max="130" value="0" required></label>
+                    </div>
+                    <label class="form-full">Transfer preference <select name="package" required><?php foreach (dec_packages() as $package_id => $package_name) : ?><option value="<?php echo esc_attr($package_id); ?>"><?php echo esc_html($package_name); ?></option><?php endforeach; ?></select></label>
                     <label class="form-full">Other requests <textarea name="message" rows="4" maxlength="2000"></textarea></label>
                     <label class="honeypot" aria-hidden="true">Leave this field empty <input name="dec_hp" type="text" tabindex="-1" autocomplete="off"></label>
                 </div>

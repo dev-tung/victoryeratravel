@@ -10,19 +10,19 @@ const DEC_PAYMENT_GATEWAY = 'ninepay-gateway';
 
 function dec_price_defaults()
 {
-    return array('adult_transfer' => 0, 'adult_no_transfer' => 0, 'child_percent' => 75, 'infant_extra' => 0);
+    return array('adult' => 0, 'child' => 0, 'infant_extra' => 0);
 }
 
-// Prices per ship in the WooCommerce store currency; 0 means "not sold online".
+// Prices per ship and package in the WooCommerce store currency; an adult price of 0 means "not sold online".
 function dec_ship_prices($ship)
 {
     $all = get_option('dec_tour_prices', array());
-    return wp_parse_args(isset($all[$ship]) && is_array($all[$ship]) ? $all[$ship] : array(), dec_price_defaults());
-}
-
-function dec_package_price_key($package)
-{
-    return $package === 'With limousine transfer' ? 'adult_transfer' : 'adult_no_transfer';
+    $saved = isset($all[$ship]) && is_array($all[$ship]) ? $all[$ship] : array();
+    $prices = array();
+    foreach (array_keys(dec_packages()) as $package) {
+        $prices[$package] = wp_parse_args(isset($saved[$package]) && is_array($saved[$package]) ? $saved[$package] : array(), dec_price_defaults());
+    }
+    return $prices;
 }
 
 function dec_payment_gateway()
@@ -35,7 +35,7 @@ function dec_payment_gateway()
     return $gateway && $gateway->enabled === 'yes' && $gateway->get_option('merchant_key') && $gateway->get_option('merchant_secret_key') ? $gateway : null;
 }
 
-// Ship => package => adult price, plus child/infant rules, for the live total in site.js. Empty when nothing is payable.
+// Ship => package => adult/child/infant prices, for the live total in site.js. Empty when nothing is payable.
 function dec_payable_prices()
 {
     if (!dec_payment_gateway()) {
@@ -43,13 +43,10 @@ function dec_payable_prices()
     }
     $payable = array();
     foreach (dec_visible_ships() as $ship => $info) {
-        $prices = dec_ship_prices($ship);
-        if ($prices['adult_transfer'] > 0 || $prices['adult_no_transfer'] > 0) {
-            $payable[$ship] = array(
-                'packages' => array('With limousine transfer' => (float) $prices['adult_transfer'], 'Without limousine transfer' => (float) $prices['adult_no_transfer']),
-                'child_percent' => (float) $prices['child_percent'],
-                'infant_extra' => (float) $prices['infant_extra'],
-            );
+        foreach (dec_ship_prices($ship) as $package => $prices) {
+            if ($prices['adult'] > 0) {
+                $payable[$ship]['packages'][$package] = array_map('floatval', $prices);
+            }
         }
     }
     return $payable;
@@ -69,12 +66,12 @@ function dec_format_price($amount)
 function dec_booking_quote($values)
 {
     $payable = dec_payable_prices();
-    if (!isset($payable[$values['ship']]) || $payable[$values['ship']]['packages'][$values['package']] <= 0) {
+    if (!isset($payable[$values['ship']]['packages'][$values['package']])) {
         return null;
     }
-    $rules = $payable[$values['ship']];
-    $adult = $rules['packages'][$values['package']];
-    $child = round($adult * $rules['child_percent'] / 100, wc_get_price_decimals());
+    $rules = $payable[$values['ship']]['packages'][$values['package']];
+    $adult = $rules['adult'];
+    $child = $rules['child'];
     $adults = (int) $values['adults'];
     $children = (int) $values['children'];
     $infants = (int) $values['infants'];
@@ -117,7 +114,7 @@ function dec_create_booking_order($values, $quote)
     $item->set_subtotal($quote['total']);
     $item->set_total($quote['total']);
     $item->add_meta_data('Departure date', date_i18n('j F Y', strtotime($values['date'])));
-    $item->add_meta_data('Transfer', $values['package']);
+    $item->add_meta_data('Transfer', dec_packages()[$values['package']]);
     foreach ($quote['lines'] as $label => $summary) {
         $item->add_meta_data($label, $summary);
     }
@@ -159,9 +156,11 @@ function dec_sanitize_prices($value)
 {
     $clean = array();
     foreach (array_keys(dec_ships()) as $ship) {
-        foreach (dec_price_defaults() as $key => $default) {
-            $number = isset($value[$ship][$key]) && is_numeric($value[$ship][$key]) ? max(0, (float) $value[$ship][$key]) : $default;
-            $clean[$ship][$key] = $key === 'child_percent' ? min(100, $number) : $number;
+        foreach (array_keys(dec_packages()) as $package) {
+            foreach (dec_price_defaults() as $key => $default) {
+                $raw = isset($value[$ship][$package][$key]) ? $value[$ship][$package][$key] : null;
+                $clean[$ship][$package][$key] = is_numeric($raw) ? max(0, (float) $raw) : $default;
+            }
         }
     }
     return $clean;
@@ -177,9 +176,8 @@ function dec_price_settings_page()
         return;
     }
     $labels = array(
-        'adult_transfer' => 'Người lớn (từ 9 tuổi) – có xe limousine Hà Nội',
-        'adult_no_transfer' => 'Người lớn (từ 9 tuổi) – không đưa đón',
-        'child_percent' => 'Trẻ 5–8 tuổi (% giá người lớn)',
+        'adult' => 'Người lớn (từ 9 tuổi)',
+        'child' => 'Trẻ 5–8 tuổi',
         'infant_extra' => 'Trẻ 0–4 tuổi, từ bé thứ hai trở đi (mỗi bé)',
     );
     $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : '';
@@ -194,15 +192,18 @@ function dec_price_settings_page()
         <?php endif; ?>
         <form action="options.php" method="post">
             <?php settings_fields('dec_price_settings'); ?>
-            <?php foreach (dec_ships() as $ship => $info) : $prices = dec_ship_prices($ship); ?>
+            <?php foreach (dec_ships() as $ship => $info) : ?>
                 <h2><?php echo esc_html($info['name']); ?><?php echo dec_ship_visible($ship) ? '' : ' <small>(đang ẩn trên website)</small>'; ?></h2>
-                <table class="form-table" role="presentation">
-                    <?php foreach ($labels as $key => $label) : $id = 'dec-price-' . $ship . '-' . $key; ?>
-                        <tr><th scope="row"><label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label></th><td>
-                            <input id="<?php echo esc_attr($id); ?>" name="dec_tour_prices[<?php echo esc_attr($ship); ?>][<?php echo esc_attr($key); ?>]" type="number" min="0" <?php echo $key === 'child_percent' ? 'max="100"' : ''; ?> step="any" class="regular-text" value="<?php echo esc_attr($prices[$key]); ?>">
-                        </td></tr>
-                    <?php endforeach; ?>
-                </table>
+                <?php foreach (dec_ship_prices($ship) as $package => $prices) : ?>
+                    <h3><?php echo esc_html(dec_packages()[$package]); ?></h3>
+                    <table class="form-table" role="presentation">
+                        <?php foreach ($labels as $key => $label) : $id = 'dec-price-' . $ship . '-' . $package . '-' . $key; ?>
+                            <tr><th scope="row"><label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label></th><td>
+                                <input id="<?php echo esc_attr($id); ?>" name="dec_tour_prices[<?php echo esc_attr($ship); ?>][<?php echo esc_attr($package); ?>][<?php echo esc_attr($key); ?>]" type="number" min="0" step="any" class="regular-text" value="<?php echo esc_attr($prices[$key]); ?>">
+                            </td></tr>
+                        <?php endforeach; ?>
+                    </table>
+                <?php endforeach; ?>
             <?php endforeach; ?>
             <?php submit_button(); ?>
         </form>
