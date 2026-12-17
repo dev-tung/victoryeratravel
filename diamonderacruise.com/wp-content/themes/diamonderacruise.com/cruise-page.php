@@ -17,7 +17,7 @@ get_header();
                     <div><strong>Hanoi</strong><span>PICK-UP 7:45–8:30 AM</span></div>
                     <div><strong>9:00 PM</strong><span>EST. HANOI RETURN</span></div>
                     <div><strong>All-in-one</strong><span>TOUR SERVICES</span></div>
-                    <div><strong>$43 / $54</strong><span>USD · PRICES SHOWN ON SOURCE</span></div>
+                    <div><strong>$35–$47</strong><span>USD · PRICES SHOWN ON SOURCE</span></div>
                 </div>
                 <a class="button button-dark" href="<?php echo esc_url(dec_booking_for_ship('diamond')); ?>">Enquire about this tour <?php echo dec_arrow_icon(); ?></a>
                 <p class="form-note">The source page displays both $43 and $54. Confirm the current fare and package details with the cruise team.</p>
