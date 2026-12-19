@@ -73,7 +73,16 @@ function dec_ship_visible($ship)
 
 function dec_booking_for_ship($ship)
 {
+    if ($ship === 'legend') {
+        return dec_legend_url('book-now/') . '#booking';
+    }
     return add_query_arg('ship', $ship, dec_url('book-now')) . '#booking';
+}
+
+// Diamond Era Legend Cruise has its own website. Override with DEC_LEGEND_URL in wp-config.php (e.g. for local Docker).
+function dec_legend_url($path = '')
+{
+    return trailingslashit(dec_config('DEC_LEGEND_URL', 'https://diamonderalegendcruise.com')) . $path;
 }
 
 function dec_sanitize_visibility($value)
@@ -113,7 +122,7 @@ function dec_fleet_settings_page()
                     <option value="diamond" <?php selected($selection, 'diamond'); ?>>Chỉ Diamond Era Cruise</option>
                     <option value="legend" <?php selected($selection, 'legend'); ?>>Chỉ Diamond Era Legend Cruise</option>
                 </select>
-                <p class="description">Thông tin tàu Legend hiện là nội dung tạm, cần cập nhật trước khi quảng bá.</p>
+                <p class="description">Diamond Era Legend Cruise có website riêng (<?php echo esc_html(dec_legend_url()); ?>); các link Legend trên website này đều dẫn sang đó.</p>
             </td></tr></table>
             <?php submit_button(); ?>
         </form>
@@ -127,16 +136,16 @@ add_action('admin_menu', function () {
 
 function dec_page_available($page)
 {
-    if (in_array($page, array('cruise', 'itinerary'), true)) {
-        return dec_ship_visible('diamond');
-    }
-    return $page !== 'legend-cruise' || dec_ship_visible('legend');
+    return !in_array($page, array('cruise', 'itinerary'), true) || dec_ship_visible('diamond');
 }
 
 function dec_url($page = '')
 {
     if ($page === '') {
         return home_url('/');
+    }
+    if ($page === 'legend-cruise') {
+        return dec_legend_url();
     }
     if (!get_option('permalink_structure')) {
         return add_query_arg('dec_page', $page, home_url('/'));
@@ -146,6 +155,13 @@ function dec_url($page = '')
 
 add_filter('redirect_canonical', function ($redirect) {
     return dec_page() ? false : $redirect;
+});
+// The old /legend-cruise/ page now lives on the Legend website.
+add_action('template_redirect', function () {
+    if (dec_page() === 'legend-cruise') {
+        wp_redirect(dec_legend_url(), 301);
+        exit;
+    }
 });
 add_filter('template_include', function ($template) {
     if (dec_page()) {
@@ -163,7 +179,7 @@ add_filter('template_include', function ($template) {
     return $template;
 }, 99);
 add_filter('pre_get_document_title', function ($title) {
-    $titles = array('itinerary' => 'The Itinerary', 'cruise' => 'Diamond Era Cruise', 'legend-cruise' => 'Diamond Era Legend Cruise', 'policy' => 'Cancellation Policy', 'contact-us' => 'Contact Us', 'book-now' => 'Book Now');
+    $titles = array('itinerary' => 'The Itinerary', 'cruise' => 'Diamond Era Cruise', 'policy' => 'Cancellation Policy', 'contact-us' => 'Contact Us', 'book-now' => 'Book Now');
     $page = dec_page();
     return $page ? $titles[$page] . ' | Diamond Era Cruise' : $title;
 });
@@ -208,7 +224,13 @@ function dec_booking_messages()
 
 function dec_booking_field_labels()
 {
-    return array('ship' => 'Cruise', 'first_name' => 'First name', 'last_name' => 'Last name', 'email' => 'Email', 'phone' => 'Phone number', 'country' => 'Country of residence', 'date' => 'Departure date', 'adults' => 'Adults (9+)', 'children' => 'Children (5–8)', 'infants' => 'Children (0–4)', 'package' => 'Transfer preference');
+    return array('ship' => 'Cruise', 'first_name' => 'First name', 'last_name' => 'Last name', 'email' => 'Email', 'phone' => 'Phone number', 'country' => 'Country of residence', 'date' => 'Departure date', 'adults' => 'Adults (9+)', 'children' => 'Children (5–8)', 'infants' => 'Children (0–4)', 'package' => 'Transfer preference', 'pickup' => 'Pickup address');
+}
+
+// Ha Noi packages include hotel pick-up, so they need an address; Ha Long guests meet the boat at the marina.
+function dec_package_needs_pickup($package)
+{
+    return strpos((string) $package, 'hanoi_') === 0;
 }
 
 // Field => message for every field that fails validation. Keep in sync with the checks in site.js.
@@ -255,6 +277,8 @@ function dec_booking_errors($values)
     }
     if (!isset(dec_packages()[$values['package']])) {
         $errors['package'] = 'Please choose a transfer preference.';
+    } elseif (dec_package_needs_pickup($values['package']) && !$values['pickup']) {
+        $errors['pickup'] = 'Please enter your hotel name and address in Ha Noi for pick-up.';
     }
     return $errors;
 }
@@ -275,7 +299,7 @@ function dec_handle_booking()
     if (!isset($_POST['dec_nonce']) || !is_string($_POST['dec_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['dec_nonce'])), 'dec_booking')) {
         dec_booking_respond('expired');
     }
-    $fields = array('first_name', 'last_name', 'email', 'phone', 'country', 'date', 'adults', 'children', 'infants', 'ship', 'package', 'message', 'dec_hp');
+    $fields = array('first_name', 'last_name', 'email', 'phone', 'country', 'date', 'adults', 'children', 'infants', 'ship', 'package', 'pickup', 'message', 'dec_hp');
     $values = array();
     foreach ($fields as $field) {
         $values[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? sanitize_text_field(wp_unslash($_POST[$field])) : '';
@@ -309,6 +333,7 @@ function dec_handle_booking()
         'Children (5–8): ' . $values['children'],
         'Children (0–4): ' . $values['infants'],
         'Package: ' . dec_packages()[$values['package']],
+        'Pickup address: ' . ($values['pickup'] !== '' ? $values['pickup'] : '(not provided)'),
         'Request: ' . $values['message'],
     ));
     if ($order) {

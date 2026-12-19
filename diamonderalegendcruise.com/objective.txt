@@ -1,0 +1,6 @@
+Làm 1 web diamonderalegendcruise.com tương tự diamonderacruise.com
+- Logo màu vàng và xanh như cũ
+- Màu sắc chủ đạo dựa vào ảnh 3D
+- Thể hiện rõ phiên bản này cao cấp hơn diamonderacruise.com
+- Hiện tại chưa tích hợp 9pay vào
+- Đồng bộ link từ diamonderacruise.com click vào thì sang web này

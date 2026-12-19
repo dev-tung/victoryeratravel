@@ -103,10 +103,18 @@ document.addEventListener('DOMContentLoaded', function () {
             adults: 'Please enter the number of adults.',
             children: 'Please enter the number of children aged 5–8 (0 if none).',
             infants: 'Please enter the number of children aged 0–4 (0 if none).',
-            package: 'Please choose a transfer preference.'
+            package: 'Please choose a transfer preference.',
+            pickup: 'Please enter your hotel name and address in Ha Noi for pick-up.'
+        };
+        // Mirrors dec_package_needs_pickup(): only Ha Noi packages include hotel pick-up.
+        var pickupNeeded = function () {
+            return /^hanoi_/.test(bookingForm.elements['package'].value);
         };
         var bookingFieldError = function (field) {
             var value = field.value.trim();
+            if (field.name === 'pickup') {
+                return !value && pickupNeeded() ? requiredMessages.pickup : '';
+            }
             if (!value) {
                 return requiredMessages[field.name];
             }
@@ -231,6 +239,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     showFieldError(field, bookingFieldError(field));
                 }
             });
+        });
+        // Switching package changes whether the pick-up address is needed.
+        bookingForm.elements['package'].addEventListener('change', function () {
+            var pickup = bookingForm.elements.pickup;
+            if (pickup.hasAttribute('aria-invalid')) {
+                showFieldError(pickup, bookingFieldError(pickup));
+                bookingSummary.hidden = !bookingForm.querySelector('[aria-invalid="true"]');
+            }
         });
 
         var showBookingStatus = function (message, success) {

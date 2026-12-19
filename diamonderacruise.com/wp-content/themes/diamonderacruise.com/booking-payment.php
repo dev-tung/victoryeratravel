@@ -115,6 +115,10 @@ function dec_create_booking_order($values, $quote)
     $item->set_total($quote['total']);
     $item->add_meta_data('Departure date', date_i18n('j F Y', strtotime($values['date'])));
     $item->add_meta_data('Transfer', dec_packages()[$values['package']]);
+    // Item meta shows on the admin order screen, the Order Received page and the order emails.
+    if ($values['pickup'] !== '') {
+        $item->add_meta_data('Pickup address', $values['pickup']);
+    }
     foreach ($quote['lines'] as $label => $summary) {
         $item->add_meta_data($label, $summary);
     }

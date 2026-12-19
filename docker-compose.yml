@@ -90,10 +90,54 @@ services:
       WORDPRESS_CONFIG_EXTRA: |
         define('WP_HOME', 'http://localhost:18090');
         define('WP_SITEURL', 'http://localhost:18090');
+        define('DEC_LEGEND_URL', 'http://localhost:18100');
     volumes:
       - ./diamonderacruise.com:/var/www/html
+      - ./docker/php-local.ini:/usr/local/etc/php/conf.d/zz-local.ini:ro
+
+  legend_db:
+    image: mariadb:10.5
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: legend
+      MYSQL_PASSWORD: legend_local_password
+      MYSQL_ROOT_PASSWORD: legend_local_root_password
+    volumes:
+      - legend_db_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  legend_wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      legend_db:
+        condition: service_healthy
+    ports:
+      - "18100:80"
+    environment:
+      WORDPRESS_DB_HOST: legend_db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: legend
+      WORDPRESS_DB_PASSWORD: legend_local_password
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'http://localhost:18100');
+        define('WP_SITEURL', 'http://localhost:18100');
+        define('WP_DEFAULT_THEME', 'diamonderalegendcruise.com');
+        define('DEL_DIAMOND_URL', 'http://localhost:18090');
+    volumes:
+      - ./diamonderalegendcruise.com:/var/www/html
       - ./docker/php-local.ini:/usr/local/etc/php/conf.d/zz-local.ini:ro
 
 volumes:
   db_data:
   diamond_db_data:
+  legend_db_data:
