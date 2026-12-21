@@ -58,6 +58,29 @@ get_header();
         </div>
     </section>
     <?php endif; ?>
+    <section class="section transport" id="transportation"><div class="wrap">
+        <div class="section-heading between"><div><p class="eyebrow"><span></span> TRANSPORTATION</p><h2>From Hanoi<br><em>to the bay.</em></h2></div><p>Travel between Hanoi and Tuan Chau International Marina by expressway aboard our Diamond Era coaches.</p></div>
+        <div class="transport-layout">
+            <img class="transport-main" src="<?php echo esc_url(dec_media('transport-fleet.jpg')); ?>" alt="Diamond Era Cruise coaches at Tuan Chau International Marina" loading="lazy">
+            <div class="transport-copy">
+                <p>Choose a Hanoi package when you book and we will collect you from your hotel in Hanoi's Old Quarter from 7:45 AM, then bring you back to the city after the cruise. Guests on the Ha Long package meet the cruise at Tuan Chau Marina.</p>
+                <p>Our fleet of tourist transfer vehicles departing from Hanoi consists entirely of late-model, safe, and spacious coaches equipped with air conditioning, bright interior lighting, and USB/phone charging ports.</p>
+                <p class="transport-options">Available options include:</p>
+                <ul class="transport-list">
+                    <li><strong>28-seat</strong> late-model tourist coach</li>
+                    <li><strong>23-seat</strong> air-suspension limousine</li>
+                </ul>
+                <p>Please let us know your preferred vehicle type!</p>
+                <a class="text-link" href="<?php echo esc_url(dec_url('book-now')); ?>">Choose your transfer <span><?php echo dec_arrow_icon(); ?></span></a>
+            </div>
+        </div>
+        <div class="transport-gallery">
+            <img src="<?php echo esc_url(dec_media('transport-coach.jpg')); ?>" alt="A Diamond Era Cruise coach at the marina" loading="lazy">
+            <img src="<?php echo esc_url(dec_media('transport-seats.jpg')); ?>" alt="Leather reclining seats and ambient lighting inside a coach" loading="lazy">
+            <img src="<?php echo esc_url(dec_media('transport-lounge.jpg')); ?>" alt="Rows of reclining seats with armrests and cup holders" loading="lazy">
+            <img src="<?php echo esc_url(dec_media('transport-guests.jpg')); ?>" alt="Guests on board a Diamond Era Cruise coach" loading="lazy">
+        </div>
+    </div></section>
     <?php if ($dec_single === 'diamond') : ?>
     <section class="section wrap mission"><div><p class="eyebrow"><span></span> YOUR JOURNEY, OUR MISSION</p><h2>Made for moments<br><em>that stay with you.</em></h2><p>We believe a great journey is about more than the destination. Our team is here to make your day welcoming, seamless and full of memorable moments, while celebrating and respecting the natural beauty of Ha Long Bay.</p><a class="button button-dark" href="<?php echo esc_url(dec_url('itinerary')); ?>">Discover your journey <span><?php echo dec_arrow_icon(); ?></span></a></div><img src="<?php echo esc_url(dec_media('bay.jpg')); ?>" alt="The natural landscape of Ha Long Bay" loading="lazy"></section>
     <?php else : ?>
@@ -68,7 +91,7 @@ get_header();
     <section class="section wrap gallery" id="gallery"><div class="section-heading between"><div><p class="eyebrow"><span></span> A GLIMPSE OF THE EXPERIENCE</p><h2>Life on the <em>water.</em></h2></div><p>Discover a little of what awaits.</p></div><div class="gallery-grid"><a href="<?php echo esc_url(dec_media('cruise.jpg')); ?>"><img src="<?php echo esc_url(dec_media('cruise.jpg')); ?>" alt="Diamond Era Cruise gallery photograph 1" loading="lazy"></a><a href="<?php echo esc_url(dec_media('gallery-2.jpg')); ?>"><img src="<?php echo esc_url(dec_media('gallery-2.jpg')); ?>" alt="Diamond Era Cruise gallery photograph 2" loading="lazy"></a><a href="<?php echo esc_url(dec_media('gallery-3.jpg')); ?>"><img src="<?php echo esc_url(dec_media('gallery-3.jpg')); ?>" alt="Diamond Era Cruise gallery photograph 3" loading="lazy"></a><a href="<?php echo esc_url(dec_media('gallery-4.jpg')); ?>"><img src="<?php echo esc_url(dec_media('gallery-4.jpg')); ?>" alt="Diamond Era Cruise gallery photograph 4" loading="lazy"></a></div></section>
     <section class="testimonial"><div class="wrap"><p class="eyebrow eyebrow-light"><span></span> CUSTOMER FEEDBACK</p><blockquote>“The staff’s attention to detail and genuine warmth made every moment memorable. From the breathtaking views to the curated activities, it was an indulgence of the senses.”</blockquote><p class="testimonial-credit">A DIAMOND ERA CRUISE GUEST</p></div></section>
     <?php endif; ?>
-    <section class="faq section"><div class="wrap faq-layout"><div><p class="eyebrow"><span></span> GOOD TO KNOW</p><h2>Before you<br><em>come aboard.</em></h2><p>Have another question? Our team is here to help.</p><a class="text-link" href="<?php echo esc_url(dec_url('contact-us')); ?>">Get in touch <span><?php echo dec_arrow_icon(); ?></span></a></div><div class="faq-list"><details><summary>Can I book directly with Diamond Era Cruise?<span>+</span></summary><p>Yes. Contact our team directly for current availability, prices and assistance with your booking.</p></details><details><summary>Why do prices vary between agencies?<span>+</span></summary><p>Offers may differ depending on booking dates and services. Please contact us for an up-to-date quote.</p></details><details><summary>Can you arrange transport from Hanoi?<span>+</span></summary><p>Ask our team about available transfer options for your chosen cruise and travel date.</p></details></div></div></section>
+    <section class="faq section"><div class="wrap faq-layout"><div><p class="eyebrow"><span></span> GOOD TO KNOW</p><h2>Before you<br><em>come aboard.</em></h2><p>Have another question? Our team is here to help.</p><a class="text-link" href="<?php echo esc_url(dec_url('contact-us')); ?>">Get in touch <span><?php echo dec_arrow_icon(); ?></span></a></div><div class="faq-list"><details><summary>Can I book directly with Diamond Era Cruise?<span>+</span></summary><p>Yes. Contact our team directly for current availability, prices and assistance with your booking.</p></details><details><summary>Why do prices vary between agencies?<span>+</span></summary><p>Offers may differ depending on booking dates and services. Please contact us for an up-to-date quote.</p></details><details><summary>Can you arrange transport from Hanoi?<span>+</span></summary><p>Yes. Choose a Hanoi package by Limousine Bus or Shuttle Bus when you book and we will collect you from your hotel.</p></details></div></div></section>
     <section class="cta section"><div class="wrap"><p class="eyebrow eyebrow-light"><span></span> YOUR JOURNEY AWAITS</p><h2>Ready to make<br><em>your own memories?</em></h2><p>Let us help you plan a beautiful day on Ha Long Bay.</p><a class="button button-gold" href="<?php echo esc_url(dec_url('book-now')); ?>">Enquire about your cruise <span><?php echo dec_arrow_icon(); ?></span></a></div></section>
 </main>
 <?php get_footer(); ?>

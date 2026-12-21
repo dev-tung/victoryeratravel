@@ -1,7 +1,7 @@
 <?php get_header(); ?>
 <main id="main">
     <section class="hero">
-        <img class="hero-media" src="<?php echo esc_url(del_media('hero-dusk.jpg')); ?>" alt="">
+        <video class="hero-media" muted loop playsinline preload="none" poster="<?php echo esc_url(del_media('legend-video-poster.jpg')); ?>"><source src="<?php echo esc_url(del_media('legend-video.mp4')); ?>" type="video/mp4"></video>
         <div class="hero-overlay"></div>
         <div class="wrap hero-content">
             <p class="hero-badge"><i aria-hidden="true">◆</i> THE SIGNATURE OF DIAMOND ERA</p>
@@ -99,11 +99,34 @@
             <li><span>GOLDEN HOUR</span><h3>Sunset on the sundeck</h3><p>Tea, cakes and fruit as the Legend lights up for the cruise back to harbour.</p></li>
         </ol>
     </div></section>
+    <section class="section pale transport" id="transportation"><div class="wrap">
+        <div class="section-heading between"><div><p class="eyebrow"><span></span> TRANSPORTATION</p><h2>From Hanoi<br><em>to the bay.</em></h2></div><p>Travel between Hanoi and Tuan Chau International Marina by expressway aboard the Diamond Era coaches.</p></div>
+        <div class="transport-layout">
+            <img class="transport-main" src="<?php echo esc_url(del_media('transport-fleet.jpg')); ?>" alt="Diamond Era coaches at Tuan Chau International Marina" loading="lazy">
+            <div class="transport-copy">
+                <p>Choose a Hanoi package when you book and we will collect you from your hotel in the morning, then bring you back to the city after the cruise. Guests on the Ha Long package meet the Legend at Tuan Chau Marina.</p>
+                <p>Our fleet of tourist transfer vehicles departing from Hanoi consists entirely of late-model, safe, and spacious coaches equipped with air conditioning, bright interior lighting, and USB/phone charging ports.</p>
+                <p class="transport-options">Available options include:</p>
+                <ul class="transport-list">
+                    <li><strong>28-seat</strong> late-model tourist coach</li>
+                    <li><strong>23-seat</strong> air-suspension limousine</li>
+                </ul>
+                <p>Please let us know your preferred vehicle type!</p>
+                <a class="text-link" href="<?php echo esc_url(del_url('book-now')); ?>">Choose your transfer <span><?php echo del_arrow_icon(); ?></span></a>
+            </div>
+        </div>
+        <div class="transport-gallery">
+            <img src="<?php echo esc_url(del_media('transport-coach.jpg')); ?>" alt="A Diamond Era coach at the marina" loading="lazy">
+            <img src="<?php echo esc_url(del_media('transport-seats.jpg')); ?>" alt="Leather reclining seats and ambient lighting inside a coach" loading="lazy">
+            <img src="<?php echo esc_url(del_media('transport-lounge.jpg')); ?>" alt="Rows of reclining seats with armrests and cup holders" loading="lazy">
+            <img src="<?php echo esc_url(del_media('transport-guests.jpg')); ?>" alt="Guests on board a Diamond Era coach" loading="lazy">
+        </div>
+    </div></section>
     <section class="faq section"><div class="wrap faq-layout"><div><p class="eyebrow"><span></span> GOOD TO KNOW</p><h2>Before you<br><em>come aboard.</em></h2><p>Have another question? Our Legend team is here to help.</p><a class="text-link" href="<?php echo esc_url(del_url('contact-us')); ?>">Get in touch <span><?php echo del_arrow_icon(); ?></span></a></div><div class="faq-list">
         <details><summary>How is the Legend different from Diamond Era Cruise?<span>+</span></summary><p>Both belong to the Diamond Era collection. The Legend is our signature cruise, with a glass-walled pool, a sundeck cocktail bar, a gold-lit lounge and more refined interiors throughout.</p></details>
         <details><summary>Can I book directly with Diamond Era Legend Cruise?<span>+</span></summary><p>Yes. Send us an enquiry or call our team for current availability, prices and assistance with your booking.</p></details>
         <details><summary>Can I pay online?<span>+</span></summary><p>Not yet. Send an enquiry and our team will confirm availability and arrange payment with you directly.</p></details>
-        <details><summary>Can you arrange transport from Hanoi?<span>+</span></summary><p>Ask our team about transfer options from Hanoi for your travel date.</p></details>
+        <details><summary>Can you arrange transport from Hanoi?<span>+</span></summary><p>Yes. Choose a Hanoi package by Limousine Bus or Shuttle Bus when you book and we will collect you from your hotel.</p></details>
     </div></div></section>
     <section class="cta section"><div class="wrap"><p class="eyebrow eyebrow-light"><span></span> YOUR LEGEND AWAITS</p><h2>Ready to write<br><em>your own legend?</em></h2><p>Tell us your date and our team will plan an exceptional day on Ha Long Bay.</p><a class="button button-gold" href="<?php echo esc_url(del_url('book-now')); ?>">Reserve the Legend <span><?php echo del_arrow_icon(); ?></span></a></div></section>
 </main>

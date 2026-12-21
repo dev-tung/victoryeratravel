@@ -149,6 +149,23 @@ function del_package_needs_pickup($package)
     return strpos((string) $package, 'hanoi_') === 0;
 }
 
+// The Legend takes bookings for departures from this date (Y-m-d); the booking form blocks earlier dates.
+function del_first_departure()
+{
+    return '2027-03-01';
+}
+
+// True while the first departure is still ahead, so the booking page shows the opening-date notice.
+function del_before_first_departure()
+{
+    return current_time('Y-m-d') < del_first_departure();
+}
+
+function del_first_departure_message()
+{
+    return 'Diamond Era Legend Cruise departures begin on ' . date('F j, Y', strtotime(del_first_departure())) . '. Please choose a date from then onwards.';
+}
+
 // Field => message for every field that fails validation. Keep in sync with the checks in site.js.
 function del_booking_errors($values)
 {

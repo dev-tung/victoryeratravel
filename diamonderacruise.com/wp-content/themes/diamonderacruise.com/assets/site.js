@@ -28,6 +28,8 @@ document.addEventListener('DOMContentLoaded', function () {
             '.facts-inner > *',
             '.facts-grid > div',
             '.gallery-grid > a',
+            '.transport-layout > *',
+            '.transport-gallery img',
             '.testimonial .wrap > *',
             '.faq-layout > *',
             '.faq-list details',

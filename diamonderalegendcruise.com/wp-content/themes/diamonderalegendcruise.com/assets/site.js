@@ -2,6 +2,15 @@ document.documentElement.classList.add('js');
 document.addEventListener('DOMContentLoaded', function () {
     var toggle = document.querySelector('.menu-toggle');
     var navigation = document.getElementById('primary-nav');
+    var video = document.querySelector('.hero video');
+    if (video && window.matchMedia('(prefers-reduced-motion: no-preference)').matches && !(navigator.connection && navigator.connection.saveData)) {
+        var playback = video.play();
+        if (playback) {
+            playback.catch(function (error) {
+                console.warn('Legend video could not play; showing the poster instead.', error);
+            });
+        }
+    }
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
         var revealSelector = [
             '.hero-content > *',
@@ -18,6 +27,8 @@ document.addEventListener('DOMContentLoaded', function () {
             '.gallery-grid > a',
             '.journey-layout > div',
             '.journey-steps li',
+            '.transport-layout > *',
+            '.transport-gallery img',
             '.faq-layout > *',
             '.faq-list details',
             '.itinerary-intro > *',
@@ -166,8 +177,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (field.name === 'phone' && !/^\+?[0-9 ().-]{6,50}$/.test(value)) {
                 return 'Please enter a valid phone number (at least 6 digits), e.g. +84 824 352 222.';
             }
-            if (field.name === 'date' && field.min && value < field.min) {
-                return 'The departure date cannot be in the past.';
+            if (field.name === 'date') {
+                var minDate = field.min || field.getAttribute('data-min');
+                if (minDate && value < minDate) {
+                    return field.getAttribute('data-min-message') || 'The departure date cannot be in the past.';
+                }
             }
             if (field.type === 'number' && (!/^\d+$/.test(value) || +value < +field.min || +value > +field.max)) {
                 return 'Please enter a whole number from ' + field.min + ' to ' + field.max + '.';
@@ -226,6 +240,22 @@ document.addEventListener('DOMContentLoaded', function () {
                 bookingSummary.hidden = !bookingForm.querySelector('[aria-invalid="true"]');
             }
         });
+        // Before the first departure, an earlier date is announced in an alert and cleared as soon as it is chosen.
+        var dateField = bookingForm.elements.date;
+        if (dateField.hasAttribute('data-min-message')) {
+            var checkFirstDeparture = function (event) {
+                // While a year is typed digit by digit, browsers report 0002, 0020, 0202…; wait for four digits unless the field is left.
+                var typingYear = event.type === 'change' && dateField.value.slice(0, 4) < '1000';
+                if (dateField.value && dateField.value < dateField.getAttribute('data-min') && !typingYear) {
+                    var message = dateField.getAttribute('data-min-message');
+                    dateField.value = '';
+                    showFieldError(dateField, message);
+                    window.alert(message);
+                }
+            };
+            dateField.addEventListener('change', checkFirstDeparture);
+            dateField.addEventListener('blur', checkFirstDeparture);
+        }
 
         var showBookingStatus = function (message, success) {
             var serverStatus = bookingForm.querySelector('.form-status[role="status"]');
