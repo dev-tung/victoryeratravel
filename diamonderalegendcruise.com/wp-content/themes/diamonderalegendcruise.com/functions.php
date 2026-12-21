@@ -285,3 +285,5 @@ add_filter('wp_mail_from', function ($from) {
 add_filter('wp_mail_from_name', function ($name) {
     return del_config('SMTP_HOST') ? 'Diamond Era Legend Cruise' : $name;
 });
+
+require get_template_directory() . '/price-settings.php';

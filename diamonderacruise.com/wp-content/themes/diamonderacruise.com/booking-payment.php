@@ -25,6 +25,23 @@ function dec_ship_prices($ship)
     return $prices;
 }
 
+// Lowest–highest adult price across a ship's packages, e.g. "$35–$47", shown on the itinerary page.
+// Works without online payment; empty when no adult price is set.
+function dec_adult_price_range($ship)
+{
+    $adult = array_filter(array_map('floatval', wp_list_pluck(dec_ship_prices($ship), 'adult')));
+    if (!$adult) {
+        return '';
+    }
+    $symbol = function_exists('get_woocommerce_currency_symbol') ? html_entity_decode(get_woocommerce_currency_symbol()) : '$';
+    $format = function ($amount) use ($symbol) {
+        return $symbol . number_format_i18n($amount, floor($amount) == $amount ? 0 : 2);
+    };
+    $min = min($adult);
+    $max = max($adult);
+    return $min === $max ? $format($min) : $format($min) . '–' . $format($max);
+}
+
 function dec_payment_gateway()
 {
     if (!function_exists('WC') || !WC()->payment_gateways()) {
@@ -189,6 +206,7 @@ function dec_price_settings_page()
     <div class="wrap">
         <h1>Diamond Era Cruise — Giá tour &amp; thanh toán online</h1>
         <p>Giá tính theo đơn vị tiền của WooCommerce<?php echo $currency ? ' (<strong>' . esc_html($currency) . '</strong>)' : ''; ?>. Bé 0–4 tuổi đầu tiên luôn miễn phí. Để giá người lớn = 0 thì gói đó chỉ nhận yêu cầu tư vấn, không thanh toán online.</p>
+        <p>Giá người lớn thấp nhất – cao nhất của Diamond Era Cruise được hiển thị trên trang The Itinerary (ví dụ $35–$47); để tất cả bằng 0 thì ô giá được ẩn.</p>
         <?php if (!function_exists('WC')) : ?>
             <div class="notice notice-error inline"><p>WooCommerce chưa được kích hoạt nên khách chưa thể thanh toán online.</p></div>
         <?php elseif (!dec_payment_gateway()) : ?>

@@ -83,7 +83,13 @@ get_header();
         <section class="section wrap before-book">
             <div><p class="eyebrow"><span></span> BEFORE YOU BOOK</p><h2>Plan your<br><em>visit.</em></h2></div>
             <div class="before-book-details">
-                <p>Prices, child rates, holiday surcharges and transfer options for Diamond Era Legend Cruise are confirmed individually by our team. Leave your details and preferred date and we will prepare a tailored quote.</p>
+                <?php $prices = del_published_prices(); ?>
+                <?php if ($prices) : ?>
+                    <p>Prices per person for Diamond Era Legend Cruise, by transfer package. The first child aged 0–4 travels free. Holiday surcharges and availability are confirmed by our team with your booking.</p>
+                    <div class="policy-list"><?php foreach ($prices as $package => $price) : ?><div><strong><?php echo esc_html(del_packages()[$package]); ?></strong><span><?php echo esc_html('Adults ' . del_format_price($price['adult'])); ?><br><?php echo esc_html('Children 5–8 ' . ($price['child'] > 0 ? del_format_price($price['child']) : 'on request')); ?><br><?php echo esc_html('Additional children 0–4 ' . ($price['infant_extra'] > 0 ? del_format_price($price['infant_extra']) : 'on request')); ?></span></div><?php endforeach; ?></div>
+                <?php else : ?>
+                    <p>Prices, child rates, holiday surcharges and transfer options for Diamond Era Legend Cruise are confirmed individually by our team. Leave your details and preferred date and we will prepare a tailored quote.</p>
+                <?php endif; ?>
                 <ul><li>Children are welcome; tell us their ages when you enquire.</li><li>Choose a Ha Long package (meet at Tuan Chau Marina) or a Hanoi package with transfers.</li><li>Private events and group charters are available on request.</li></ul>
                 <a class="text-link" href="<?php echo esc_url(del_url('book-now')); ?>">Leave your details for tour advice <?php echo del_arrow_icon(); ?></a>
             </div>
